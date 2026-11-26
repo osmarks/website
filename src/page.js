@@ -645,13 +645,15 @@ const nameMappings = {
     "blog": "Blog",
     "microblog": "Microblog",
     "experiment": "Experiments",
-    "mycorrhiza": "Documentation"
+    "mycorrhiza": "Documentation",
+    "aux": "External"
 }
 const hues = {
     "blog": "210",
     "microblog": "290",
     "mycorrhiza": "30",
-    "experiment": "120"
+    "experiment": "120",
+    "aux": 180
 }
 
 const closeOverlay = () => {

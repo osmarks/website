@@ -1180,5 +1180,72 @@
         referenceIn: {
             "glass": ""
         }
+    },
+    "https://gwern.net/tool-ai": {
+        title: "Why Tool AIs Want to Be Agent AIs",
+        author: "gwern",
+        excerpt: "AIs limited to pure computation (Tool AIs) supporting humans, will be less intelligent, efficient, and economically valuable than more autonomous reinforcement-learning AIs (Agent AIs) who act on their own and meta-learn, because all problems are reinforcement-learning problems.",
+        date: "2018-08-28"
+    },
+    "https://www.gao.gov/assets/gao-06-563t.pdf": {
+        title: "PAID TAX RETURN PREPARERS",
+        date: "2006-04-04",
+        author: "United States Government Accountability Office",
+        excerpt: "In a Limited Study, Chain Preparers Made Serious Errors"
+    },
+    "https://www.internationaldistributionservices.com/media/13039/year-end-adjusted-quality-of-service-report-2025-26.pdf": {
+        title: "Designated Universal Service Provider Condition 1.10 USP Access Condition 8.1 2025/26 Annual Adjusted Quality of Service Report",
+        author: "Royal Mail"
+    },
+    "https://regulatorystudies.columbian.gwu.edu/sites/g/files/zaxdzs4751/files/2022-11/totalpagescodefedreg_11-01-2022.pdf": {
+        title: "Total Pages Published in the Code of Federal Regulations (1950-2021)",
+        author: "Regulatory Studies Center The George Washington University",
+        date: "2022-11-01"
+    },
+    "https://journals.physiology.org/doi/full/10.1152/ajpendo.00193.2009": {
+        title: "Follistatin induces muscle hypertrophy through satellite cell proliferation and inhibition of both myostatin and activin",
+        author: ["Hélène Gilson", "Olivier Schakman", "Stéphanie Kalista", "Pascale Lause", "Kunihiro Tsuchida", "Jean-Paul Thissen"],
+        date: "2009-07-01"
+    },
+    "https://thinksteroids.com/articles/the-anabolic-to-androgenic-ratio-is-worthless-and-hinders-the-quest-for-safer-steroids-sarms/": {
+        title: "The Anabolic to Androgenic Ratio is Worthless and Hinders the Quest for Safer Steroids & SARMs",
+        author: "Peter Bond",
+        date: "2021-04-26"
+    },
+    "https://www.jbc.org/article/S0021-9258(19)35631-5/fulltext": {
+        title: "Discovery of the Selective Androgen Receptor Modulator MK-0773 Using a Rational Development Strategy Based on Differential Transcriptional Requirements for Androgenic Anabolism Versus Reproductive Physiology",
+        date: "2010-05-28",
+        author: [
+          "Azriel Schmidt",
+          "Donald B. Kimmel",
+          "Chang Bai",
+          "Angela Scafonas",
+          "SuJane Rutledge",
+          "Robert L. Vogel",
+          "Sheila McElwee-Witmer",
+          "Fang Chen",
+          "Pascale V. Nantermet",
+          "Viera Kasparcova",
+          "Chih-tai Leu",
+          "Hai-Zhuan Zhang",
+          "Mark E. Duggan",
+          "Michael A. Gentile",
+          "Paul Hodor",
+          "Brenda Pennypacker",
+          "Patricia Masarachia",
+          "Evan E. Opas",
+          "Sharon A. Adamski",
+          "Tara E. Cusick",
+          "Jiabing Wang",
+          "Helen J. Mitchell",
+          "Yuntae Kim",
+          "Thomayant Prueksaritanont",
+          "James J. Perkins",
+          "Robert S. Meissner",
+          "George D. Hartman",
+          "Leonard P. Freedman",
+          "Shun-ichi Harada",
+          "William J. Ray"
+        ]
     }
 }

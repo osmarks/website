@@ -292,6 +292,25 @@ const renderMarkdown = text => {
     const html = md.render(text, env)
     return [ html, env.urls ?? [] ]
 }
+
+const loadAuxPosts = async () => {
+    for (const file of await fsp.readdir(path.join(root, "aux"))) {
+        let records = json5.parse(await fsp.readFile(path.join(root, "aux", file)))
+        if (!Array.isArray(records)) { records = [records] }
+        for (const record of records) {
+            if (record.markdown) {
+                record.html = renderMarkdown(record.markdown)[0]
+                delete record.markdown
+            }
+            if (record.date) {
+                record.timestamp = dayjs(record.date, "YYYY-MM-DD")
+                delete record.date
+            }
+            fts.pushEntry("aux", record)
+        }
+    }
+}
+
 // basically just whitespace removal - fast and still pretty good versus unminified code
 const minifyJS = (x, filename) => {
     const res = terser.minify(x, {
@@ -843,10 +862,11 @@ const tasks = {
     offlinePage: { deps: ["assetsDir", "pagedeps"], fn: () => applyTemplate(globalData.templates.experiment, path.join(assetsDir, "offline.html"), () => path.join(outAssets, "offline.html"), {}) },
     assets: { deps: ["manifest", "minifyJS", "serviceWorker", "images", "compilePageJS"] },
     main: { deps: ["writeBuildID", "index", "errorPages", "assets", "experiments", "blog", "rss"] },
-    searchIndex: { deps: ["blog", "fetchMicroblog", "fetchMycorrhiza", "experiments", "index"], fn: buildFTS },
+    searchIndex: { deps: ["blog", "fetchMicroblog", "fetchMycorrhiza", "experiments", "index", "loadAuxPosts"], fn: buildFTS },
     fetchMycorrhiza: { deps: [], fn: fetchMycorrhiza },
     fetchLinksOut: { deps: ["blog"], fn: fetchLinksOut },
     loadLinksOut: { deps: [], fn: loadLinksOut },
+    loadAuxPosts: { deps: [], fn: loadAuxPosts },
     misc: { deps: ["main"], fn: () => Promise.all(background.map(x => x())) }
 }
 
