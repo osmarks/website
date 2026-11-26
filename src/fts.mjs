@@ -8,6 +8,7 @@ import { BIGRAM_SEPARATOR, FREQUENCY_SEPARATOR, FREQUENCY_THRESHOLDS, tokenize }
 
 const index = []
 const recordStrings = []
+const raw = []
 
 const BIGRAM_INCLUSION = 0.3
 const URL = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/g
@@ -23,7 +24,8 @@ export const stripHTML = html => htmlToText.convert(html.replace(URL, " "), {
 export const pushEntry = (sourceType, entry) => {
     const { html, url, timestamp, title, description, ignoreDescription } = entry
     // TODO: this puts URLs inline, maybe do something with that
-    const text = (title ?? "") + " " + (!ignoreDescription ? (description && stripHTML(description)) ?? "" : "") + " " + stripHTML(html)
+    const textWithoutTitle = (!ignoreDescription ? (description && stripHTML(description)) ?? "" : "") + "\n\n" + stripHTML(html)
+    const text = (title ?? "") + " " + textWithoutTitle
     recordStrings.push(text)
     const words = tokenize(text)
     const counts = {}
@@ -34,6 +36,7 @@ export const pushEntry = (sourceType, entry) => {
     for (const [a, b] of R.zip(words, R.drop(1, words))) {
         bigrams[a + BIGRAM_SEPARATOR + b] = (bigrams[a + BIGRAM_SEPARATOR + b] ?? 0) + 1
     }
+    raw.push(entry)
     index.push({
         url,
         timestamp,
@@ -41,12 +44,22 @@ export const pushEntry = (sourceType, entry) => {
         bigrams,
         title,
         description,
-        sourceType
+        sourceType,
+        textWithoutTitle
     })
 }
 
 export const build = () => {
     fs.writeFileSync("strings.json", JSON.stringify(recordStrings))
+
+    let markdown = ""
+
+    // maybe include images here
+    for (const entry of R.sortBy(x => x.timestamp, index)) {
+        markdown += `## ${entry.sourceType} ${entry.timestamp ? entry.timestamp.format("YYYY-MM-DD") : ""} ${entry.title ?? ""}`.replace(/ +/g, " ").trim()
+        markdown += "\n" + (entry.textWithoutTitle ? "\n" + (entry.textWithoutTitle).replace(/\n *\n/g, "\n").replace(/\n */g, "\n").replace(/\n+/g, "\n").trim() : "")
+        markdown += "\n\n"
+    }
 
     let totalTerms = 0
     let totalBigrams = 0
@@ -101,5 +114,9 @@ export const build = () => {
     console.log(`Total terms: ${totalTerms}`)
     console.log(`Total bigrams: ${totalBigrams}`)
     const packr = new msgpack.Packr()
-    return packr.pack(records)
+    return {
+        index: packr.pack(records),
+        markdown,
+        raw
+    }
 }

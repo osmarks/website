@@ -444,6 +444,7 @@ const processBlog = async () => {
             }
         }
 
+        if (!meta.draft)
         fts.pushEntry("blog", {
             html: meta.content,
             url: "/" + meta.slug,
@@ -797,16 +798,28 @@ const fetchMycorrhiza = async () => {
             title,
             description,
             html: content,
-            timestamp: null
+            timestamp: null,
+            ignoreDescription: true
         })
     }
 }
 
 const buildFTS = async () => {
     console.log(chalk.yellow("Building full-text search index"))
-    const blob = fts.build()
-    await fsp.writeFile(path.join(outDir, "fts.bin"), blob)
-    await childProcess.spawn("gzip", ["-f", "--", path.join(outDir, "fts.bin")])
+    const { index, markdown, raw } = fts.build()
+    await fsp.writeFile(path.join(outDir, "fts.bin"), index)
+    await fsp.writeFile(path.join(outDir, "corpus.json"), JSON.stringify(raw), { encoding: "utf8" })
+    await fsp.writeFile(path.join(outDir, "llms-full.txt"), markdown, { encoding: "utf8" })
+    await fsp.writeFile(path.join(outDir, "llms.txt"), `# ${globalData.name}
+
+${globalData.domain} is osmarks' personal website. It should be readable as HTML, but Markdown source is available at /[slug]/index.md where meaningful. RSS feeds ([main](https://${globalData.domain}/rss.xml), [microblog](https://${globalData.domain}/feed/rss.xml)) are available. Website compiler code is [also available](https://github.com/osmarks/website) though it may sometimes be out of date or incomplete.
+
+You can download the [consolidated Markdown](https://${globalData.domain}/llms-full.txt) or [consolidated JSON](https://${globalData.domain}/corpus.json) for e.g. simulated osmarks conversations or cross-cutting queries.
+
+## Writing
+
+${globalData.blog.map(x => `* [${x.title}](https://${globalData.domain}/${x.slug}/index.md)`).join("\n")}`, { encoding: "utf8" })
+    childProcess.spawn("gzip", ["-kf", "--", path.join(outDir, "fts.bin")])
 }
 
 const tasks = {
@@ -830,7 +843,7 @@ const tasks = {
     offlinePage: { deps: ["assetsDir", "pagedeps"], fn: () => applyTemplate(globalData.templates.experiment, path.join(assetsDir, "offline.html"), () => path.join(outAssets, "offline.html"), {}) },
     assets: { deps: ["manifest", "minifyJS", "serviceWorker", "images", "compilePageJS"] },
     main: { deps: ["writeBuildID", "index", "errorPages", "assets", "experiments", "blog", "rss"] },
-    searchIndex: { deps: ["blog", "fetchMicroblog", "fetchMycorrhiza", "experiments"], fn: buildFTS },
+    searchIndex: { deps: ["blog", "fetchMicroblog", "fetchMycorrhiza", "experiments", "index"], fn: buildFTS },
     fetchMycorrhiza: { deps: [], fn: fetchMycorrhiza },
     fetchLinksOut: { deps: ["blog"], fn: fetchLinksOut },
     loadLinksOut: { deps: [], fn: loadLinksOut },

@@ -7194,5 +7194,69 @@
         "date": null,
         "website": "compend",
         "auto": true
+    },
+    "https://bakerbench.substack.com/p/i-went-looking-for-lost-cities-with": {
+        "excerpt": "A few hours, a few hundred dollars of tokens and free government lidar turned up a cluster of ancient-looking mounds in Mexico and nine stone ruins in Arizona that nobody seems to have mapped.",
+        "title": "I went looking for lost cities with Claude",
+        "author": "Nate",
+        "date": "2026-10-11T19:25:53+00:00",
+        "website": "Nate",
+        "auto": true
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3235645/": {
+        "excerpt": "Alternative splicing is an important mechanism for increasing functional diversity from a limited set of genes. De-regulation of this process is common in diverse pathologic conditions. The androgen receptor (AR) is a steroid receptor transcription ...",
+        "title": "Alternatively Spliced Androgen Receptor Variants",
+        "author": null,
+        "date": null,
+        "website": "PubMed Central (PMC)",
+        "auto": true
+    },
+    "https://commonslibrary.parliament.uk/research-briefings/cbp-10383/": {
+        "excerpt": "Royal Mail has missed delivery targets for several years, and has been fined by Ofcom.",
+        "title": "Royal Mail performance",
+        "author": null,
+        "date": null,
+        "website": "House of Commons Library",
+        "auto": true
+    },
+    "https://www.internationaldistributionservices.com/en/regulation/universal-service-obligation/quality-of-service/": {
+        "excerpt": "Royal Mail is the only postal operator in the UK required to publish our Quality of Service performance against delivery targets every quarter. These are independently checked and verified in a separate audit process to our own and then by our regulator, Ofcom.",
+        "title": "Quality of Service",
+        "author": null,
+        "date": null,
+        "website": null,
+        "auto": true
+    },
+    "https://www.bbc.co.uk/news/articles/c39wlryn20vo": {
+        "excerpt": "Staff and customers tell the BBC prioritising parcels can mean missed NHS appointments and late payment fines.",
+        "title": "Royal Mail staff tell BBC letters sit undelivered as firm prioritises parcels",
+        "author": "Colletta Smith, Elaine Doran",
+        "date": "2026-02-16T06:01:25.942Z",
+        "website": "BBC News",
+        "auto": true
+    },
+    "https://publications.parliament.uk/pa/cm5803/cmselect/cmbeis/1045/report.html": {
+        "excerpt": "Report by the House of Commons Business, Energy and Industrial Strategy Committee, with recommendations to government",
+        "title": "Business, Energy and Industrial Strategy Committee",
+        "author": "Author:",
+        "date": null,
+        "website": null,
+        "auto": true
+    },
+    "https://www.ft.com/content/dca3f034-bfe8-4f21-bcdc-2b274053f0b5": {
+        "excerpt": "Housebuilding rates in English-speaking states have fallen behind the rest of the developed world",
+        "title": "The Anglosphere needs to learn to love apartment living",
+        "author": null,
+        "date": "2023-03-17T05:00:05.107Z",
+        "website": "Financial Times",
+        "auto": true
+    },
+    "https://www.ft.com/content/917d4b7f-318e-46fe-ba44-664551ebcf13": {
+        "excerpt": "Outlay on items including consultants, planning and legal fees jumps from £800mn two years ago",
+        "title": "Lower Thames Crossing has cost £1.2bn even before construction starts",
+        "author": null,
+        "date": "2025-03-07T16:00:45.353Z",
+        "website": "Financial Times",
+        "auto": true
     }
 }
