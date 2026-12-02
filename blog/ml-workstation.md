@@ -1,168 +1,362 @@
 ---
 title: So you want a cheap ML workstation
-description: How to run local AI slightly more cheaply than with a prebuilt system. Somewhat opinionated.
+description: Now focusing on LLM inference.
 created: 25/02/2024
-updated: 27/05/2025
+updated: 03/12/2026
 slug: mlrig
+katex: true
 tags: ["hardware", "ai"]
 ---
-::: emphasis
-
-## Summary
-
-- Most of your workstation should be like a normal gaming desktop, but with less emphasis on single-threaded performance and more RAM. These are not hard to build yourself.
-- Buy recent (3000-series and onward) consumer Nvidia GPUs with lots of VRAM (*not* datacentre or workstation ones).
-- Older or used parts are good to cut costs (not overly old GPUs).
-- Buy a sufficiently capable PSU.
-- For *specifically* big LLM inference, you probably want a server CPU (not a GPU) with lots of memory and memory bandwidth. See [this section](#cpu-inference).
-
-:::
-
 ::: epigraph attribution=@jckarter link=https://twitter.com/jckarter/status/1441441401439358988
 Programmers love talking about the “bare metal”, when in fact the logic board is composed primarily of plastics and silicon oxides.
 :::
 
-## Long version
+In these dark times, we all want to use big LLMs, and perhaps other [big neural nets](http://www.incompleteideas.net/IncIdeas/BitterLesson.html), but OpenAI, Anthropic and Google are annoying (in different ways), and DRAM and other computer components are very expensive. What are we to do? Using other providers and APIs is possible, of course, but unpleasant[^2]. It's fundamentally less economical to run locally (because of batching and duty cycle), but it's still possible. The key characteristics to worry about in your hardware are:
 
-Thanks to the osmarks.net crawlers scouring the web for bloggable information[^1], I've found out that many people are interested in having local hardware to run machine learning workloads (by which I refer to GPU-accelerated inference or training of large neural nets: anything else is [not real](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)), but are doing it wrong, or not at all. There are superficially good part choices which are, in actuality, extremely bad for almost anything, and shiny [prebuilt options](https://lambdalabs.com/gpu-workstations/vector-one) which are far more expensive than necessary. In this article, I will outline what to do to get a useful system at somewhat less expense[^2].
+- Memory (CPU RAM/VRAM) capacity - this determines what you can fit.
+    - If one pool of memory is too small you can [bring in data from others](#offload-strategies) (for example, CPU RAM to VRAM, or disks to CPU RAM), but limited bandwidth between them is usually a bottleneck (~64GB/s at most for CPU to GPU).
+    - For GPUs and desktop CPUs, this is ~10GB-100GB.
+    - Server platforms can support hundreds of gigabytes, but expensively.
+    - Quantization of models, and for training optimizations like QLoRA, can reduce memory requirements, but not indefinitely, and these are already assumed most of the time.
+- Memory bandwidth (to compute) - how fast you can get data (model weights) to where the matrices are multiplied.
+    - Modern consumer GPUs have memory bandwidth of ~400GB/s to ~2TB/s.
+    - Modern desktop CPUs have memory bandwidth of <100GB/s with all channels populated.
+    - Modern server CPUs have memory bandwidth of ~500GB/s per CPU socket.
+    - Modern SSDs can read at ~10GB/s.
+- Compute performance - how fast arithmetic operations are.
+    - There are lots of different kinds of "FLOP" (floating point operation): historically the relevant figures would have been FP16 or BF16 with FP32/TF32/FP16 accumulation, but now various FP8 and sometimes even FP4 formats can be useful.
+    - The highest-end datacentre accelerators can do ~5PFLOP/s at the useful precisions.
+    - Modern consumer GPUs can do ~500TFLOP/s.
+    - Older accessible GPUs can do ~200TFLOP/s.
+    - A modern desktop CPU can do ~10TFLOP/s.
 
-## Do not fear hardware (much)
+"Arithmetic intensity" is the ratio compute performance / memory bandwidth, which cancels to FLOPs/byte. This is a property of workloads or of compute hardware (strictly, for hardware, it's called "machine balance"), describing how much computation has to be done per unit data loaded either to perform the task or to keep the compute units busy, respectively.
 
-If you mostly touch software, you might be worried about interacting with the physical world, such as by buying and assembling computer hardware. Don't be. Desktop computer hardware is heavily standardized, and assembly of a computer from parts can easily be done in a few hours by anyone with functional fine motor control and a screwdriver (there are many free high-quality guides available). As long as you're not doing anything exotic, part selections can be automatically checked for compatibility [by PCPartPicker](https://pcpartpicker.com/), and many online communities offer free human review. Part selection is also not extremely complicated in the average case, though some knowledge of your workload and basic computer architecture is necessary. I am not, however, going to provide part lists, because these vary with your requirements and with local pricing. You may want to ask [r/buildapc](https://www.reddit.com/r/buildapc/) or similar communities to review your part list.
+Generally, LLM "prefill"/"prompt processing" - that is, "reading" your input in parallel and converting it into K/V cache (internal states representing it for the model) - has high arithmetic intensity, because one copy of the weights is loaded for all of the input tokens at once, so it runs as fast as compute allows. Conversely, "decode"/"generation" - generating output, token-by-token - has low arithmetic intensity (usually about 1 to 4), because it runs on a single token at a time, so it runs as fast as necessary weights can be loaded from memory. When a workload's arithmetic intensity is lower than the hardware's machine balance, it's called memory-bandwidth-bound; when it's higher, it's compute-bound. When they aren't terrible-Python-code-bound or latency-bound, non-LLM ML workloads are generally compute-bound, because these tend to use smaller models and can usually be rescaled more flexibly for the available hardware. Symbolically:
 
-## GPU choice
+$\text{decode t/s} < \frac{\text{memory bandwidth}}{\text{bytes read per token}}$, where $\text{bytes read per token}\approx\text{active parameters} \cdot \text{quantization bytes per parameter}$.
 
-The most important decision you will make in your build is your choice of GPU(s) - the GPU will be doing most of your compute, and generally define how capable the rest of your components need to be. You can, practically, run at most two on consumer hardware (see [Scaling up](#scaling-up) for more).
+$\text{prefill t/s} < \frac{\text{compute throughput}}{\text{FLOPs per token}}$ where $\text{FLOPs per token}\approx\text{active parameters} \cdot 2$.
 
-### Submit to Jensen
+The smallest useful LLMs for modern agent systems require ~25GB of memory, and in practice I think you want at least 30 tokens per second for a bearable experience, because of long (~10k tokens) chains of thought. Because of Mixture of Experts sparsity, they don't load all of this for each token (usually ~3GB of active parameters, increasing sublinearly as model size goes up to ~50GB for the biggest models). If you want to run multiple streams at the same time (batching), a consequence of this is that you generally won't get anywhere near linear scaling, whereas you would (roughly) with a dense (non-MoE) model, because different inputs require different expert data to be loaded[^3]. Longer prompts/more context consume additional memory (for K/V caching), but this is not a big effect at local scale with modern architectures.
 
-Unless you want to spend lots of your time messing around with drivers, Nvidia is your only practical choice for compute workloads. Optimized kernels[^12] such as [Flash Attention](https://github.com/Dao-AILab/flash-attention) are generally only written for CUDA, hampering effective compute performance on alternatives. AMD make capable GPUs for gaming which go underappreciated by many buyers, and Intel... make GPUs... but AMD does not appear to be taking their compute stack seriously on consumer hardware[^3] and Intel's is merely okay[^4].
+This is illustrated in this roofline diagram, which shows how much compute is achievable at various arithmetic intensities on various hardware:
 
-AMD's CUDA competitor, ROCm, appears to only be officially supported on the [highest-end cards](https://rocm.docs.amd.com/projects/radeon/en/latest/docs/compatibility.html), and (at least according to [geohot as of a few months ago](https://geohot.github.io/blog/jekyll/update/2023/06/07/a-dive-into-amds-drivers.html)) does not work very reliably even on those. ~~AMD also lacks capable matrix multiplication acceleration, meaning its GPUs' AI compute performance is lacking - even the latest RDNA 3 hardware only has [WMMA](https://gpuopen.com/learn/wmma_on_rdna3/), which reuses existing hardware slightly more efficiently, resulting in the top-end RX 7900 XTX being slower than Nvidia's last-generation RTX 3090 in theoretical matrix performance.~~ The AMD RX 9070 XT now has competent matrix acceleration, but the RDNA 4 generation doesn't have anything higher-end than it, and it only has 16GB of VRAM and mediocre bandwidth.
+```build-js
+import { rooflineGraph } from "./roofline.mjs";
 
-[Tenstorrent Blackhole](https://tenstorrent.com/hardware/blackhole) is a very credible competitor - hardware-wise. The compute is on par with an RTX 4090, and they are cheaper and have more VRAM, although less VRAM bandwidth. The p150a has absurdly fast networking for scale-out (multi-accelerator) workloads. However, the software is barely functional - they have gone through several software stacks, [basic features are broken](https://github.com/tenstorrent/tt-metal/issues/19950) and, at least based on the open bounties and discussion on the Discord, they appear more concerned with making specific workloads run than a general solution (making their compiler robust). Additionally, idle power consumption is ~100W with the current firmware, as opposed to ~10W for a modern GPU, which adds lots to effective cost, and as they aren't GPUs they can't do display output themselves.
+export default rooflineGraph({
+    "Desktop CPU": { bandwidth: 80, compute: 10 },
+    "Consumer GPU":  { bandwidth: 1000, compute: 500 },
+    "Server CPU":  { bandwidth: 500, compute: 100 },
+}, {
+    decodeRange: [1, 4],
+    height: 400,
+});
+```
 
-Intel GPUs have good matrix multiplication accelerators, but their most powerful (consumer) GPU product is not very performant and the software is problematic - [Triton](https://github.com/intel/intel-xpu-backend-for-triton) and [PyTorch](https://github.com/intel/intel-extension-for-pytorch) are supported, but not all tools will support Intel's integration code, and there is presently an issue with addressing more than 4GB of memory in one allocation due to their iGPU heritage which apparently causes many problems.
+Your serious options are:
 
-### Do not buy datacentre cards
+<div class="wider">
+<table>
+<tr>
+<th>Option</th>
+<th>Cost</th>
+<th>Jankiness</th>
+<th>Compute</th>
+<th>Memory bandwidth</th>
+<th>Memory capacity</th>
+<th>Expandability</th>
+</tr>
 
-Many unwary buyers have fallen for the siren song of increasingly cheap used Nvidia Tesla GPUs, since they offer very large VRAM pools at very low cost. However, these are a bad choice unless you *only* need that VRAM. The popular Tesla K80 is 9 years old, with lacking driver support, no FP16, extremely lacking general performance, high power consumption, and no modern optimization efforts, and it's not actually one GPU - it's two on a single card, so you have to deal with parallelizing anything big across GPUs. The next-generation Tesla M40 has similar problems, although it is a single GPU rather than two, and the P40 is not much different, though instead of *no* FP16 it has *unusably slow* FP16[^14]. Even a Tesla P100 is lacking in compute performance compared to newer generations. Datacentre cards newer than that are not available cheaply. There's also some complexity with cooling, since they're designed for server airflow with separate fans, unlike a consumer GPU.[^13]
+<tr>
+<td>Consumer desktop with single GPU</td>
+<td>Low</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Medium</td>
+</tr>
 
-::: captioned src=/assets/images/tesla-k80.jpg
-It may look innocent, but it is a menace to unaware hobbyists.
-:::
+<tr>
+<td>Consumer desktop with [two GPUs](#multi-gpu)</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Low</td>
+</tr>
 
-### Do not buy workstation cards
+<tr>
+<td>Unified memory computer</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Low</td>
+<td>Low</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr><td colspan=7>(e.g. [Strix Halo](https://www.amd.com/en/blogs/2025/amd-ryzen-ai-max-395-processor-breakthrough-ai-.html), [DGX Spark](https://www.nvidia.com/en-us/products/workstations/dgx-spark/), [Mac Studio](https://www.apple.com/mac-studio/))</td></tr>
 
-Nvidia has a range of workstation graphics cards. However, they are generally worse than their consumer GPU counterparts in every way except for VRAM capacity, sometimes compactness, and artificial feature gating (PCIe P2P and ECC): the prices are drastically higher (the confusingly named RTX 6000 Ada Generation ("6000A") sells for about four times the price of the similar RTX 4090), the memory bandwidth lower (consumer cards use GDDR6X, which generally offers higher bandwidth, but workstation hardware uses plain GDDR6 due to power) and performance in practice worse even when on paper it should be better. The 6000A has an underpowered cooler and aggressively throttles back under high-power loads, resulting in drastically lower performance.[^11]
+<tr>
+<td>[Server](#server-platforms), potentially with GPU(s)</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Medium</td>
+<td>High</td>
+<td>High</td>
+</tr>
 
-### Workload characteristics
+<tr>
+<td>[Many](#multi-gpu) consumer/workstation GPUs</td>
+<td>High</td>
+<td>High</td>
+<td>High</td>
+<td>High</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
 
-As you can probably now infer, I recommend using recent consumer hardware, which offers better performance/$. Exactly which consumer hardware to buy depends on intended workload. There are typically only three relevant metrics (which should be easy to find in spec sheets):
+<tr>
+<td>Higher-end used [datacentre accelerators](#datacentre-cards)</td>
+<td>High</td>
+<td>High</td>
+<td>High</td>
+<td>High</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
 
-* Memory bandwidth.
-* Compute performance (FP16 tensor TFLOP/s).
-* VRAM capacity.
+</table>
+</div>
 
-VRAM capacity doesn't affect performance until it runs out, at which point you will incur heavy penalties from swapping and/or moving part of your workload to the CPU. Memory bandwidth is generally limiting with large models and small batch sizes (e.g. online LLM inference for chatbots[^5]), and compute the bottleneck for training and some inference (e.g. Stable Diffusion and some other vision models)[^6]. Within a GPU generation, these generally scale together, but between generations bandwidth usually grows slower than compute. Between Ampere (RTX 3XXX) and Ada Lovelace (RTX 4XXX) it has in some cases gone *down*[^7].
+The exact part lists and pricing are sensitive to your local markets and global conditions. Consult your AIs.
 
-As VRAM effectively upper-bounds practical workloads, it's best to get the cards Nvidia generously deigns to give outsized amounts of VRAM for their compute performance, unless you're sure of what you want to run. This usually means a RTX 3060 (12GB), RTX 3090 or RTX 4090. RTX 3090s are readily available used far below the official retail prices, and are a good choice if you're mostly concerned with inference, since their memory bandwidth is almost the same as a 4090's, but 4090s have over twice as much compute on paper and (in non-memory-bound scenarios) also bear this out in practice. RTX 5090s are a significant upgrade, but cost over twice as much.
+## Details
 
-Native BF16 support is important too, but Ampere and Ada Lovelace both have this. It looks like RDNA3 (AMD) does, even.
+### Do not fear hardware (much)
+
+If you mostly touch software, you might be worried about interacting with the physical world, such as by buying and assembling computer hardware. Don't be. Desktop computer hardware is heavily standardized, and assembly of a computer from parts can easily be done in a few hours by anyone with functional fine motor control and a screwdriver (there are many free high-quality guides available). Non-exotic part selections can be automatically checked for compatibility [by PCPartPicker](https://pcpartpicker.com/), and many online communities (e.g. [r/buildapc](https://www.reddit.com/r/buildapc/)) offer free human review. LLMs can also do this now.
+
+### Software support
+
+A previous version of this guide recommended using only Nvidia GPUs, because only Nvidia had robust software support. This is somehow still true[^16], but it now matters less. Sufficiently powerful LLMs can [fix everything](/graphcorer/) which isn't broken in hardware or firmware and do heroic performance engineering, albeit inelegantly and with some effort for now, and projects like [llama.cpp](https://github.com/ggml-org/llama.cpp) give basic, somewhat poorly-performing inference on more or less any reasonable hardware.
+
+### Datacentre cards
+
+Old Nvidia Tesla GPUs are available in quantity quite cheaply, but most of these aren't good. K80 GPUs are now 12 years old and have very poor compute performance and mediocre bandwidth, as well as the complexity of being two GPU chips on a single card. Tesla M40s, P40s and P100s have similar problems. V100s are the oldest reasonable generation, with about the performance of an RTX 3090. Idle power is worse, so they may be unsuitable if you're somewhere like Britain.
+
+These are designed for servers and have different power supply cabling requirements, and need external fans for airflow, but this is not especially technically difficult.
+
+Non-Nvidia GPUs, or non-GPU AI hardware, is sometimes available, though the market is efficient enough that they aren't very cheap now. AMD Instinct MI200 or newer GPUs are a good option if you can somehow get them cheaply. Nvidia mining cards [have been unlocked to higher performance](https://blog.kate.land/posts/using-voltage-glitching-to-unlock-the-a100/), but are now very expensive, and are probably not wholly stable. Some of these come in [OAM or SXM form factors](/diypc/#cabled-pcie), which requires an adapter board or specialized external baseboard and 48V power supply equipment. Do not buy Intel Data Center Max GPUs (Ponte Vecchio), except possibly for memory capacity: the architecture is [very broken](https://chipsandcheese.com/p/intels-ponte-vecchio-chiplets-gone-crazy) and does not get anywhere near theoretical performance. Anything else will practically be a speculative reverse engineering project.
+
+### Workstation cards
+
+Nvidia's workstation cards typically cost enormously more than similarly-performing consumer cards[^17], for [artificially gated features](https://www.reddit.com/r/hardware/comments/1c2dyat/geohot_hacked_4090_driver_to_enable_p2p/) such as PCIe P2P (sometimes useful) and ECC memory (not important), and more VRAM. This may be worth it for you, but a reasonable alternative is just to use several consumer cards. This consumes more power, if not necessarily noticeably more at idle, and increases software complexity, but gives you more aggregate compute and memory bandwidth too.
+
+Intel and AMD workstation hardware is more worthwhile. I currently favour Intel because of better compute performance and memory per $.
 
 ### Multi-GPU
 
-You can run two graphics cards in a consumer system without any particularly special requirements - just make sure your power supply [can handle it](#power-consumption) and that you get a mainboard with PCIe slots with enough spacing between them. Each GPU will run with 8 PCIe lanes, via PCIe bifurcation. Any parallelizable workload which fits onto a single card should work at almost double speed with data parallelism, and larger models can be loaded across both via pipeline or tensor parallelism. Note that the latter requires fast interconnect between the GPUs. To spite users[^9], only the RTX 3090 has NVLink, which provides about 50GB/s (each direction) between GPUs[^8], and only workstation GPUs have PCIe P2P enabled[^15], which reduces latency and increases bandwidth when using standard PCIe between two GPUs. However, you can get away without either of these if you don't need more than about 12GB/s (each direction) between GPUs, which I am told you usually don't.
+A dual-GPU system is quite easy: with sufficient power delivery (and PCIe slot spacing if using multiple cards) you can simply plug two GPUs in, assuming your motherboard and CPU support PCIe bifurcation to x8/x8. There are [some products](https://www.maxsun.com/products/intel-arc-pro-b60-dual-48g-turbo) with multiple GPU chips on one card, too, though you may not be able to run two of these due to PCIe bifurcation limitations.
 
-Technically, you *can* plug in more GPUs than this (up to 4), but they'll have less bandwidth and messing around with riser cables is usually necessary.
+It is technically possible to use more on a consumer platform, but it's electrically and mechanically difficult (it won't fit in a case and you'll need riser cables/splitters), and will reduce the bandwidth available to each GPU. If you want to go above this you practically want a [server platform](#server-platforms).
+
+The link between GPUs will go through the CPU, unless you have one of the few GPUs with something like NVLink, and so will be limited to (indicatively) about 16GB/s, much less than each GPU's VRAM bandwidth. This means that you will have to worry about parallelism strategies. The easiest is data parallelism (running isolated instances of your model on each GPU), but this requires that your whole workload fit onto each GPU and can be split up that way. Slightly more complex is pipeline parallelism, which splits by layers, which allows fitting larger things and has low inter-GPU bandwidth requirements but is bad for decode performance. Tensor parallelism (and, situationally, expert parallelism) requires more network bandwidth but improves decode performance. [llama.cpp supports TP/PP](https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md) (and implicitly DP), and more complex schemes (such as context parallelism) are available in specialized inference engines.
+
+### Offload strategies
+
+As I've mentioned, it's possible to use CPU RAM to augment GPU RAM, and similar. This is generally bad for performance, because of limited bandwidth and [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) (the slow transfers/computations dominate). There are several ways this can work for most models:
+
+- layer offloading (llama.cpp `-ngl`) keeps some weights on CPU if they don't fit onto GPU. For the CPU layers, you then get CPU compute/bandwidth.
+- expert offloading (similar, but with MoE experts rather than layers).
+- [expert caching](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md), which puts recently used experts on the faster device (it can compute on CPU or move to GPU and compute there, depending on configuration). Benefits are limited because MoE routing (selection of experts) doesn't necessarily have much advance predictability.
+- weight streaming (transferring weights to the GPU for compute as needed) is mostly useful for prefill.
+
+[DeepSeek V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) has an "engram" component which keeps extra lookup tables on CPU. The table lookup is very fast even on CPU, but memory-hungry.
+
+This diagram (roughly) indicates the tiers of memory in a consumer GPU and its surrounding system, with the height of each box corresponding to bandwidth and width corresponding to capacity (log-scaled). The times shown are capacity / bandwidth, which can be thought of as how often you can read each piece of data (assuming the memory is full and you use it evenly) using all the memory bandwidth. This is helpful for getting an intuition for offloading (although note that the lower tiers aren't necessarily accessible to the GPU that fast).
+
+```build-js
+import { DEFAULT_COLORS } from "./graph.mjs"
+import { applyMetricPrefix } from "./util.mjs"
+
+const baselinecap = 1e5
+const baselineband = 1e5
+
+const hierarchy = [
+    {capacity: 1e6, bandwidth: 10e12, name: "Registers", description: "Direct inputs to compute"},
+    {capacity: 5e7, bandwidth: 5e12, name: "Cache", description: "Small on-chip storage"},
+    {capacity: 20e9, bandwidth: 1e12, name: "VRAM", description: "High-speed memory on GPU"},
+    {capacity: 100e9, bandwidth: 100e9, name: "CPU RAM", description: "Slower memory attached to CPU"},
+    {capacity: 5e12, bandwidth: 10e9, name: "SSD", description: "Persistent storage attached to CPU over PCIe"}
+].map(x => ({...x, logCapacity: Math.log(x.capacity / baselinecap), logBandwidth: Math.log(x.bandwidth / baselineband)}))
+
+const maxlogcap = Math.max(...hierarchy.map(x => x.logCapacity))
+const maxlogband = Math.max(...hierarchy.map(x => x.logBandwidth))
+
+let content = hierarchy.map((x, i) => `<div style="width: ${100 * x.logCapacity / maxlogcap}%; height: ${100 * x.logBandwidth / maxlogband}px; background: color-mix(in hsl, ${DEFAULT_COLORS[i]} 50%, var(--box-bg) 50%); padding: 4px">${x.name}<br>${applyMetricPrefix(x.capacity / x.bandwidth, "s", 0)}</div>`)
+
+export default `<div>${content.join("")}</div>`
+```
+
+Consider the following intuitive example for why offloading can be problematic. These boxes do different amounts of work (represented by area) at different rates (labelled), with time represented as width. We see that the fastest box (on the right) is doing the vast majority of the work, yet speeding it up by a factor of 3 improves overall time nowhere near proportionally, because it just allows the slowest parts to dominate.
+
+```build-js
+import { DEFAULT_COLORS } from "./graph.mjs"
+import { applyMetricPrefix } from "./util.mjs"
+
+const workUnits = [100, 100, 500]
+const workSpeeds = [1, 2, 3]
+const heightScale = 30
+
+const compute = (workUnits, workSpeeds) => {
+    return workSpeeds.map((speed, i) => {
+        const work = workUnits[i]
+        const time = work / speed
+        const height = work / time
+        return {work, time, height, speed}
+    })
+}
+
+const data = compute(workUnits, workSpeeds)
+
+const totalTime = data.map(x => x.time).reduce((x, y) => x + y)
+
+const render = data => {
+    let maxHeight = 0
+    let content = data.map(({ work, time, height, speed }, i) => {
+        maxHeight = Math.max(height * heightScale, maxHeight)
+    
+        return `<div style="width: calc(${100 * time / totalTime}%); height: ${height * heightScale}px; background: color-mix(in hsl, ${DEFAULT_COLORS[i]} 50%, var(--box-bg) 50%); padding: 4px; flex-shrink: 0">${speed.toFixed(0)}/s</div>`
+    })
+    
+    return `<div style="width: 100%; height: ${maxHeight}px; display: flex">${content.join("")}</div>`
+}
+
+export default render(data) + "<br/>" + render(compute(workUnits, [1, 2, 9]))
+```
 
 ### Power consumption
 
-GPUs are pretty power-hungry. PCPartPicker will make a good estimate of maximum power draw in most cases, but Ampere GPUs can briefly have power spikes to far above their rated TDP[^10]. A good PSU may handle these without tripping overcurrent/overpower protection, but it's safer to just assume that a RTX 3090 has a maximum power draw of 600W and choose a power supply accordingly.
+GPUs are power-hungry. PCPartPicker will make a good estimate of maximum power draw in most cases, but Ampere (RTX 3XXX) GPUs are said to have brief power spikes to far above their rated TDP[^10]. A good PSU may handle these without tripping overcurrent/overpower protection, but it's safer to assume that a RTX 3090 has a maximum power draw of 600W and choose a power supply accordingly.
 
-If you're concerned about reducing your power bill, Ada Lovelace GPUs are generally much more efficient than Ampere due to their newer manufacturing process. You can also power-limit your GPU using `nvidia-smi -pl [power limit in watts]` (note that this must be run each boot in some way): this does reduce performance, but nonlinearly.
+Newer GPUs are generally more efficient because of newer manufacturing processes and matrix engine optimizations. GPUs can generally be power-limited from software, e.g. `nvidia-smi -pl [watts]` on Nvidia, with moderate loss of performance.
 
 ::: captioned src=/assets/images/rtx-4090-power-scaling.webp
 Thanks to "snowy χατγιρλ/acc" on #off-topic for the benchmark. Other GPUs will have different behaviour. This is something of a worst case though - you'll lose less to power limits in real workloads.
 :::
 
+Over several years of operation, differences in power consumption can make a big difference to total cost of ownership: `100W * 0.28GBP/kWh * 1 year` is about £250.
+
 ## Other components
 
-Obviously computers contain parts other than the GPU. For the purposes of a pure ML workstation, these don't really matter, as they won't usually be bottlenecks (if you intend to debase your nice GPU by also running *games* and other graphical tasks on it, then you will of course need more powerful ones). Any recent consumer CPU should be more than capable of driving a GPU for running models. For more intensive work involving heavy data preprocessors or compilation you should prioritize core count over single-threaded performance (e.g. by buying a slightly older-generation higher-core-count CPU). Every good-quality NVMe SSD is fast enough for almost anything you might want to do with it. Your build will not be very different from a standard gaming computer apart from these minor details, so it's easiest to take a good build for one of those and make the necessary tweaks.
-
-One thing to be concerned about, however, is RAM. If you do anything novel, most of the code you will run will be <span class="hoverdefn" title="bad">"research-grade"</span> and consume far more RAM than it should. To work around this, you should make sure to buy plenty of RAM (at the very least, more CPU RAM than VRAM) or to use a very big swap file, as this is much more practical than fixing all the code. If possible, buy the biggest single DIMMs (memory modules) you can, as running more or fewer than two sticks will cut your CPU's memory bandwidth - while not performance-critical like *GPU* memory bandwidth, there's no reason to incur this hit unnecessarily.
+You probably want lots of RAM for inefficient code and/or CPU offload for larger models. This is unfortunate because it is currently expensive. To some extent you can compensate with swap space on your disks. At least make sure to populate all memory channels on your CPU (2, for consumer systems; refer to your motherboard manual) and enable XMP/EXPO if relevant, or you'll lose bandwidth.
 
 Also note that modern GPUs are very big. You should be sure that your case supports the length and width of your GPU, as well as the height of your GPU plus its power cables.
 
+### Server platforms
+
+Servers have bigger but slower (per core) CPUs, more memory channels (running now-extremely-expensive RDIMMs, not now-pretty-expensive desktop UDIMMs) and more PCIe slots for more GPUs, but tend to use more power at idle, often have restrictive/proprietary-form-factor cases which it is hard to fit large GPUs in, are loud, sometimes have firmware issues with new cards, and cost more at equal age. However, slightly older (2020 or later, with at least PCIe 4) server platforms can be a good option. A few people have successfully made multi-GPU systems this way:
+
+* [Building WOPR: A 7x4090 AI Server](https://www.mov-axbx.com/wopr/wopr_concept.html).
+* [[nonint's] deep learning rig](https://nonint.com/2022/05/30/my-deep-learning-rig/) (8x 3090).
+* [geohotz's tinyboxes](https://tinygrad.org/) (currently, AMD R9700s).
+
+These don't fit in standard cases and have janky power arrangements, but they can work.
+
+CPU-only systems for big MoE inference [have been](https://digitalspaceport.com/how-to-run-deepseek-r1-671b-fully-locally-on-2000-epyc-rig/) [done](https://x.com/carrigmat/status/1884244369907278106), though they now suffer from high memory costs, take some engineering work to get good/"good" performance out of (software doesn't support [NUMA](https://github.com/ggml-org/llama.cpp/discussions/19102) (data split across multiple sockets) well) and are slow even when they do work (because of low bandwidth). They can be quite suitable for smaller (~100B) MoEs, especially with speculative decoding.
+
+If you don't care much about interactive speed, a plausible approach is [Optane Persistent Memory](https://www.reddit.com/r/LocalLLaMA/comments/1taeg8h/computer_build_using_intel_optane_persistent/), a discontinued Intel product which slotted between normal DRAM and SSDs. It can be bought much more cheaply than normal RAM, but has lower bandwidth and is only supported on certain outdated Intel server platforms. Also, software support is bad by default.
+
+[CXL memory expanders](https://www.servethehome.com/quick-guide-to-show-cxl-memory-in-a-system-amd-asus/) are an upcoming way to add more bandwidth and capacity, and to reuse older memory, but are currently not very accessible to the average user.
+
+### Multiple nodes
+
+Datacentre-sized deployments split models across multiple nodes to make use of parallelism across multiple computers. You can do this in principle, with used high-speed networking gear (≥40Gbps) or Thunderbolt/USB4[^1]. However, it's difficult to get good performance with heterogeneous computers. There is [some](https://github.com/OpenCPIL/prima.cpp) [software](https://github.com/ggml-org/llama.cpp/tree/master/tools/rpc) [available](https://github.com/exo-explore/exo), but it is janky and immature still, though an LLM can most likely program something okay specific to your hardware.
+
+## Future architectural changes
+
+If small local models become more economically important we might see architectures optimized more for them, by better using the memory hierarchies of local hardware and using spare compute better. [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) uses looping to get more "effective parameters" in the same memory capacity. MoE routing designed to reuse the same experts more often would make caching work better. Lookup tables could be incorporated and offloaded to SSD, like in [Gemma 3n](https://gemma.ai/models/gemma-3n/#ple-caching). [Speculative decoding](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md) uses more compute relative to memory bandwidth, and so would (currently mostly impractical) diffusion LLMs. More aggressive quantization algorithms could also help, because dequantization uses compute to save bandwidth.
+
+A related approach is to use more parallel inference rather than serialization, typified by "agent swarms". Swarm scaling is [worse than](https://www.tobyord.com/writing/swarm-scaling) just having a single stream think for longer and is mostly a way to get answers quicker - or perhaps to use local hardware more efficiently. Unfortunately, because of different streams using different experts, the aggregate output speed scales much slower than number of streams, so this is probably not worth it without model changes, extreme parallelism or oddly swarmable tasks.
+
 <details>
-<summary><h2>Addenda</h2></summary>
+<summary>Derivation</summary>
 
-### CPU inference
+DeepSeek-R1, for example, [uses](https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/main/config.json) 8 of 256 experts per token and 58 MoE layers. If we assume memory-bandwidth-bound inference at 4 bits per weight and ignore K/V caches, we have ~8GB of shared weights and ~22MB per expert per layer. If we assume uniform-random expert selection between streams, an expert is used by anything in the batch with probability $\left(1 - \left(1-\frac{8}{256}\right)^r \right)$, where $r$ is number of streams, $k$ is the number of active experts per token, and $n$ is the total number of experts. So total traffic per batch in MB is $T(r) = 8000 + 22 \cdot 58 \cdot 256 \cdot \left(1 - \left(1-\frac{8}{256}\right)^r \right)$. Assuming 200GB/s of bandwidth (for the sake of round numbers; this is linear in bandwidth):
 
-While I don't like this myself, you might be interested in slowly running very large language models interactively and nothing else. This is when datacentre GPUs might, for once, be sane (still not K80s), as well as running on CPU. To a first approximation, one token generated requires two FLOPS (one fused multiply-add) per parameter regardless of quantization, and loading every weight into cache from RAM once. Here is (roughly) the compute and memory bandwidth available with various hardware:
+```build-js
+import { lineGraph, formatNumber } from "./graph.mjs"
 
-<div class="wider">
+const sharedWeights = 8.09548e9
+const expertSize = 22.020e6
+const bytesPerWeight = 0.5
+const bandwidth = 200e9
+const flops = 200e12
+const traffic = r => sharedWeights + expertSize * 58 * 256 * (1 - (1 - (8/256))**r)
+const baseline = traffic(1)
+const approxFlops = r => 2 * r * (baseline / bytesPerWeight)
+const computeBoundBps = r => flops / approxFlops(r)
+const max = 32
+const bigMax = 512
+const xs = new Array(max).fill(null).map((_, i) => i + 1)
+const curves = {
+    "Actual scaling (MoE)": xs.map(r => [r, r * Math.min(bandwidth / traffic(r), computeBoundBps(r))]),
+    "Ideal scaling (dense model)": xs.map(r => [r, r * Math.min(bandwidth / baseline, computeBoundBps(r))]),
+}
 
-Hardware | TFLOP/s | Bandwidth (GB/s) | Ratio (FLOPS/B) | Capacity (GB) | Notes
----|---|---|---|---|---
-Nvidia GeForce RTX 4090 | 165 | 1008 | 163 | 24 | FP16 dense tensor TFLOP/s from spec sheet (FP32 accumulate).
-Nvidia GeForce RTX 3090 | 71 | 936 | 75 | 24 | As above.
-Nvidia GeForce RTX 3060 (12GB) | 25 | 360 | 70 | 12 | As above.
-Nvidia Tesla K80 (one GPU) | 4 | 240 | 16 | 12 | Each Tesla K80 card contains two individual GPU chips. They do not have FP16, so I'm using FP32 numbers.
-Nvidia Tesla M40 | 7 | 288 | 24 | 24 | Still no FP16, but only one GPU per card. It has less aggregate bandwidth than a whole K80 card as a result.
-Nvidia Tesla P40 | 12 | 347 | 34 | 24 | It has hardware FP16 but crippled, so I use FP32 figures.
-AMD Ryzen 9 7950X | 2.5 | 83 | 30 | <=192 | TFLOP/s estimated from [AVX-512 figures here](https://www.mersenneforum.org/showthread.php?p=614191). Bandwidth is theoretical, assuming DDR5-5200 dual-channel (I think in practice Infinity Fabric links bottleneck this). Using four DIMMs will reduce rated RAM speed a lot.
-AMD Ryzen 7 7800X | 1.3 | 83 | 16 | <=192 | Basically half a 7950X in terms of compute.
-Intel Core i9-14900K | 2.5 | 90 | 27 | <=192 | No AVX-512, but the [same amount](https://chipsandcheese.com/2021/12/02/popping-the-hood-on-golden-cove/) of floating point execution capacity as AMD on P-cores, I think. Each E-core ([Gracemont](https://chipsandcheese.com/2021/12/21/gracemont-revenge-of-the-atom-cores/)) provides half as much per cycle. I am assuming maximum turbo frequencies on all cores at once. Rated memory bandwidth is slightly higher than AMD's (on DDR5).
-Intel Core i9-14600K | 1.5 | 90 | 16 | <=192 | As above.
-Intel Xeon Platinum 8280 | 4.8 | 141 | 34 | <=1024 | Just for fun (these, and boards for them, are hard to get, though easier/cheaper than modern server CPUs). Compute is overestimated as these downclock badly in heavy AVX-512 loads.
-Apple M1 Ultra | 21 | 819 | 27 | 128 | Apple Silicon has a bizarrely good memory subsystem. I'm counting its GPU TFLOP/s here.
+const bigActual = new Array(bigMax).fill(null).map((_, i) => i + 1).map(r => [r, r * Math.min(bandwidth / traffic(r), computeBoundBps(r))])
 
-</div>
+const opts = {
+    marginLeft: 78,
+    xLabel: n => n.toFixed(0), // oh well
+    xTitle: "Number of streams",
+    yTitle: "Aggregate tokens per second",
+    className: "line-graph",
+    description: "DeepSeek-R1 theoretical scaling",
+    xMin: 1,
+    xMax: max,
+    yMin: 0,
+}
 
-One forward pass of an LLM with FP16 weights conveniently also requires loading two bytes per weight, so the FLOPS per byte ratio above is (approximately; I'm rounding off many, many details here) how many tokens can be processed in parallel without slowdown. Since sampling (generating outputs) is inherently serial you don't benefit from possible parallelism (except when processing the prompt), so quantization (which reduces memory bandwidth and slightly increases compute costs) has lots of room to work. In principle the FLOP/byte ratio should be high enough with everything that performance is directly proportional to bandwidth. This does not appear to be true with older GPUs according to [user reports](https://www.reddit.com/r/LocalLLaMA/search?q=p40&restrict_sr=on&sort=relevance&t=all), probably due to overheads I ignored - notably, nobody reports more than about 15 tokens/second. Thus, despite somewhat better software support, CPU inference is usually going to be slower than old-datacentre-GPU inference, but is at least the best way to get lots of memory capacity.
+export default lineGraph(curves, {
+    ...opts
+}) + lineGraph({ "Actual scaling (MoE)": curves["Actual scaling (MoE)"] }, {
+    ...opts,
+    description: "DeepSeek-R1 theoretical scaling (without ideal)"
+}) + lineGraph({ "Actual scaling (MoE)": bigActual }, {
+    ...opts,
+    xMax: bigMax,
+    description: "DeepSeek-R1 theoretical scaling (zoomed out, without ideal)"
+})
+```
 
-#### MoE models
+It's very difficult to reach the compute ceiling here, and you would probably run out of memory for context before you got very far.
 
-I have seen a noticeable uptick in search traffic to this page recently, which I assume is because of interest in [DeepSeek-R1](https://github.com/deepseek-ai/DeepSeek-R1) and running it locally. If you're not aware, people often use "R1" to refer to either the original 671-billion-parameter [DeepSeek-V3](https://github.com/deepseek-ai/DeepSeek-V3)-based model or the much smaller (<70B) finetunes of other open-source models. These are different in many ways - the former is much smarter but hard to run.
-
-Mixture of Experts models are a way to improve on the compute-efficiency of standard "dense" transformers by using only a subset of parameters in each forward pass of the model. This is good for large-scale deployments, where one instance of a model is deployed across tens or hundreds of GPUs, because of lower per-token compute costs, but unfortunately quite bad for local users, because you need more total parameters for equivalent performance to a dense model and thus more VRAM capacity for inference.
-
-Most open-source language models (LLaMA, etc) are either small enough to fit on one or two GPUs, or compute-intensive enough (LLaMA-3.1-405B, for instance) that home users could only feasibly fit them on CPU RAM but would then experience awful (~1 token per second) speeds. DeepSeek-V3 (and thus -R1), however, is an MoE model - only 37B of the 671B total parameters are needed for each token, so bandwidth requirements are much lower, so with enough RAM capacity it can theoretically run at slow-GPU-system speeds of ~10 tokens per second. You'll need a server platform to fit this much RAM, and RAM itself is quite expensive, though. See [this article](https://digitalspaceport.com/how-to-run-deepseek-r1-671b-fully-locally-on-2000-epyc-rig/) on a $2000 single-socket AMD EPYC build doing ~4 tokens per second on the quantized model. See [this Twitter thread](https://x.com/carrigmat/status/1884244369907278106) for a $6000 dual-socket build doing ~8 tokens per second on the unquantized model. This is significantly below the theoretical limit (~25 t/s) so better software should be able to bring it up. I don't think it's possible to do significantly better than that without much more expensive hardware.
-
-### Scaling up
-
-It's possible to have more GPUs without going straight to an expensive "real" GPU server or large workstation and the concomitant costs, but this is very much off the beaten path. Standard consumer platforms do not have enough PCIe lanes for more than two (reasonably) or four (unreasonably), so <span class="hoverdefn" title="High-End DeskTop">HEDT</span> or server hardware is necessary. HEDT is mostly dead and new server hardware increasingly expensive and divergent from desktop platforms, so it's most feasible to buy older server hardware, for which automated compatibility checkers and convenient part choice lists aren't available. The first well-documented build I saw was [this one](https://nonint.com/2022/05/30/my-deep-learning-rig/), which uses 7 GPUs and an AMD EPYC Rome platform (~2019) in an open-frame case designed for miners, although I think [Tinyboxes](https://tinygrad.org/) are intended to be similar. Recently, [this](https://www.mov-axbx.com/wopr/wopr_concept.html) was published, which is roughly the same except for using 4090s and a newer server platform. They propose using server power supplies (but didn't do it themselves), which is a smart idea - I had not considered the fact that you could get adapter boards for their edge connectors. Also see [this](https://battle-blackberry-78e.notion.site/How-to-run-ML-Experiments-for-cheap-b1270491395747458ac6726515b323cc), which recommends using significantly older server hardware - I don't really agree with this due to physical fit/power supply compatibility challenges.
-
-They describe somewhat horrifying electrical engineering problems due to using several power supplies together, and custom cooling modifications. While doable, all this requires much more expertise than just assembling a standard desktop from a normal part list. Your other option is to take an entire old server and install GPUs in it, but most are not designed for consumer GPUs and will not easily fit or power them. I've also been told that some of them have inflexible firmware and might have issues running unexpected PCIe cards or different fan configurations.
 </details>
 
-[^1]: Not really.
+## Questions to consider
 
-[^2]: High-performance compute hardware is still not cheap in an absolute sense, and for infrequent loads you are likely better off with [cloud services](https://vast.ai/).
+* What models are good enough for your anticipated uses, and at what context length?
+* How much memory do they need, including K/V caches and overheads?
+* What inference speed do you want and at what batch size?
+* What hardware can deliver enough memory bandwidth, compute and memory capacity for that?
+* What close benchmarks exist to check the theoretical performance against? Are they with the same software and quantization you want to use?
+* What is its TCO, including electricity?
+* Will it still be good for the next generation of models? What could change to make it impractical?
 
-[^3]: I'm told it works ~~fine~~ slightly better on their latest datacentre cards. You are not getting those. You aren't even renting those, for some reason.
+[^1]: It is possible to use less bandwidth than this, but you'll be limited to pipeline parallelism.
 
-[^4]: Intel's is arguably better on consumer hardware than datacentre, as their datacentre hardware doesn't work.
+[^2]: You can also rent cloud GPUs, but this is awkward and quite expensive. It might be worth it if you use them intensively in bursts.
 
-[^5]: Especially since most LLM quantization dequantizes to FP16 before doing the matrix multiplications, sparing no compute but lots of bandwidth and VRAM.
-
-[^6]: Tim Dettmers has a good [technical explanation](https://timdettmers.com/2023/01/30/which-gpu-for-deep-learning/) of this, though many of the specific recommendations it makes are outdated, Nvidia is now known to artificially limit FP16 tensor performance with FP32 reduction on both Ada Lovelace and Ampere, and the structured sparsity feature has not had any real adoption.
-
-[^7]: Compare the RTX 3060 and RTX 4060, for instance. It's still faster for gaming because of caches compensating for this and higher clocks providing more compute.
-
-[^8]: I don't know the theoretical link rate, but it's [benchmarked here](https://www.boston.co.uk/blog/2021/03/09/boston-labs-tests-nvidia-nvlink.aspx).
-
-[^9]: The AD102 chip in the RTX 4090 even appears to have had NVLink removed late in development (see the blank areas around the perimeter): ![AD102 die shot by Fritzchens Fritz](/assets/images/ad102.jpg) (image source: <https://www.flickr.com/photos/130561288@N04/53156939446/>).
+[^3]: A datacentre-sized deployment processes so much in parallel that all experts will have to be used almost all the time.
 
 [^10]: See the "PSUs" section [here](https://nonint.com/2022/05/30/my-deep-learning-rig/).
 
-[^11]: I don't seem to have a source for this (probably old Discord conversations), but I'm obviously right.
+[^16]: It's an astonishing skill issue on the part of hundred-billion-dollar companies, but there have been lots of those.
 
-[^12]: Meaning optimized code for a specific computing task, not *OS* kernels.
-
-[^13]: This is not hard to fix with aftermarket fans and a 3D printer and/or zip ties.
-
-[^14]: You should be able to hold weights in FP16 and do the maths in FP32, giving you FP32 speeds instead of the horrible slowdown, though.
-
-[^15]: Geohotz/Tinygrad now has a [patch](https://github.com/tinygrad/open-gpu-kernel-modules) to the open-source kernel module which makes it work, at least on 3090s and 4090s, by hacking it into using native PCIe capabilities which are retained.
+[^17]: Often they perform worse than the closest consumer card would, because of power limits and use of slower memory.

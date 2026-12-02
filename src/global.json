@@ -83,7 +83,8 @@
         "The Electric Grandma": "https://meredithangwin.substack.com/feed",
         "Irrational Analysis": "https://irrationalanalysis.substack.com/feed",
         "Alex's blog": "https://atelfo.github.io/feed",
-        "ggb": "https://ggb2.substack.com/feed"
+        "ggb": "https://ggb2.substack.com/feed",
+        "Beren's Blog": "https://www.beren.io/feed"
     },
     "dateFormat": "YYYY-MM-DD",
     "microblogSource": "http://osmarks.net/feed/jsonfeed.json",

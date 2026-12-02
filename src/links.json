@@ -1247,5 +1247,17 @@
           "Shun-ichi Harada",
           "William J. Ray"
         ]
+    },
+    "https://www.reddit.com/r/LocalLLaMA/comments/1taeg8h/computer_build_using_intel_optane_persistent/": {
+        title: "Computer build using Intel Optane Persistent Memory - Can run 1 trillion parameter model at over 4 tokens/sec",
+        author: "APFrisco",
+        website: "Reddit",
+        date: "2026-05-11"
+    },
+    "https://www.reddit.com/r/hardware/comments/1c2dyat/geohot_hacked_4090_driver_to_enable_p2p/": {
+        title: "geohot: Hacked 4090 driver to enable P2P",
+        author: "bytemute",
+        website: "Reddit",
+        date: "2024-04-12"
     }
 }

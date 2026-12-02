@@ -34,6 +34,8 @@ const readability = require("@mozilla/readability")
 const { JSDOM } = require("jsdom")
 const hljs = require("highlight.js")
 const { xxHash32 } = require("js-xxhash")
+const execModule = require("./execModule.mjs").default
+const { applyMetricPrefix } = require("./util.mjs")
 
 const fts = require("./fts.mjs")
 
@@ -244,6 +246,10 @@ const md = new MarkdownIt({
             if (language === "squiggle") {
                 return `<textarea class=squiggle rows=${code.split("\n").length}>${md.utils.escapeHtml(code.trim())}</textarea>`
             }
+            if (language === "build-js") {
+                const module = execModule(code, path.join(srcDir, "inline.mjs"))
+                return module.default
+            }
             if (language && hljs.getLanguage(language)) {
                 try {
                     const hl = hljs.highlight(code, { language }).value
@@ -277,6 +283,22 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     }
     return self.renderToken(tokens, idx, options)
 }
+
+md.core.ruler.before("inline", "html_table_cells", state => {
+    state.tokens = state.tokens.flatMap(token => {
+        if (token.type !== "html_block") return [token]
+
+        return token.content.split(
+            /(<(?:td|th)\b[^>]*>)([\s\S]*?)(<\/(?:td|th)>)/gi
+        ).map((content, i) => {
+            const inline = i % 4 === 2
+            const t = new state.Token(inline ? "inline" : "html_block", "", 0)
+            t.content = inline ? content.trim() : content
+            if (inline) t.children = []
+            return t
+        })
+    })
+})
 
 const minifyHTML = x => htmlMinifier(x, {
     collapseWhitespace: true,
@@ -530,13 +552,7 @@ const processErrorPages = () => {
 const outAssets = path.join(outDir, "assets")
 
 globalData.renderDate = date => date.format(globalData.dateFormat)
-const metricPrefixes = ["", "k", "M", "G", "T", "P", "E", "Z", "Y"]
-const applyMetricPrefix = (x, unit) => {
-    let log = Math.log10(x)
-    let exp = x !== 0 ? Math.floor(log / 3) : 0
-    let val = x / Math.pow(10, exp * 3)
-    return (exp !== 0 ? val.toFixed(3 - (log - exp * 3)) : val) + metricPrefixes[exp] + unit
-}
+
 globalData.metricPrefix = applyMetricPrefix
 
 const writeBuildID = () => fsp.writeFile(path.join(outDir, "buildID.txt"), buildID)

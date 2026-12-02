@@ -7258,5 +7258,181 @@
         "date": "2025-03-07T16:00:45.353Z",
         "website": "Financial Times",
         "auto": true
+    },
+    "https://github.com/ggml-org/llama.cpp": {
+        "excerpt": "LLM inference in C/C++. Contribute to ggml-org/llama.cpp development by creating an account on GitHub.",
+        "title": "GitHub - ggml-org/llama.cpp: LLM inference in C/C++",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://blog.kate.land/posts/using-voltage-glitching-to-unlock-the-a100/": {
+        "excerpt": "How I used voltage fault injection to unlock hardware features on a CMP 170HX.",
+        "title": "Using voltage glitching to unleash the A100 in my mining card",
+        "author": "Kate",
+        "date": "2026-11-10T08:00:00.000Z",
+        "website": "Kate's blog",
+        "auto": true
+    },
+    "https://chipsandcheese.com/p/intels-ponte-vecchio-chiplets-gone-crazy": {
+        "excerpt": "Intel is a newcomer to the world of discrete graphics cards, and the company’s Xe architecture is driving its effort to establish itself alongside AMD and Nvidia.",
+        "title": "Intel’s Ponte Vecchio: Chiplets Gone Crazy",
+        "author": "Chester Lam, George Cozma",
+        "date": "2023-09-23T14:55:08+00:00",
+        "website": "Chips and Cheese",
+        "auto": true
+    },
+    "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md": {
+        "excerpt": "LLM inference in C/C++. Contribute to ggml-org/llama.cpp development by creating an account on GitHub.",
+        "title": "llama.cpp/docs/multi-gpu.md at master · ggml-org/llama.cpp",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://github.com/ggml-org/llama.cpp/discussions/19102": {
+        "excerpt": "Multi-NUMA inference - tips and tricks, ideas, commiseration Hello folks, I'd like to share my findings messing with all of the different knobs trying to achieve fast local inference on my dual soc...",
+        "title": "Multi-NUMA inference - tips and tricks, ideas, commiseration · ggml-org/llama.cpp · Discussion #19102",
+        "author": "DocShotgun",
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://github.com/OpenCPIL/prima.cpp": {
+        "excerpt": "[Official] Prima.cpp: Scale Your Local AI Beyond One Device. - OpenCPIL/prima.cpp",
+        "title": "GitHub - OpenCPIL/prima.cpp: [Official] Prima.cpp: Scale Your Local AI Beyond One Device.",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://github.com/ggml-org/llama.cpp/tree/master/tools/rpc": {
+        "excerpt": "LLM inference in C/C++. Contribute to ggml-org/llama.cpp development by creating an account on GitHub.",
+        "title": "llama.cpp/tools/rpc at master · ggml-org/llama.cpp",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://github.com/exo-explore/exo": {
+        "excerpt": "Run frontier AI locally. Contribute to exo-explore/exo development by creating an account on GitHub.",
+        "title": "GitHub - exo-explore/exo: Run frontier AI locally.",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://www.amd.com/en/blogs/2025/amd-ryzen-ai-max-395-processor-breakthrough-ai-.html": {
+        "excerpt": "The AMD Ryzen™ AI MAX+ 395 (codename: “Strix Halo”) is the most powerful x86 APU in the market today and delivers a significant performance boost over the competition. Powered by 16 “Zen 5” CPU cores...",
+        "title": "AMD Ryzen™ AI MAX+ 395 Processor: Breakthrough AI Performance in Thin and Light",
+        "author": "AMD AI Group",
+        "date": "2025-03-17T06:00:00-07:00",
+        "website": "Advanced Micro Devices (AMD)",
+        "auto": true
+    },
+    "https://www.nvidia.com/en-us/products/workstations/dgx-spark/": {
+        "excerpt": "Run autonomous AI agents from your desktop.",
+        "title": "NVIDIA DGX Spark: AI Supercomputer on Your Desk",
+        "author": null,
+        "date": null,
+        "website": "NVIDIA DGX Spark",
+        "auto": true
+    },
+    "https://www.maxsun.com/products/intel-arc-pro-b60-dual-48g-turbo": {
+        "excerpt": "Overview",
+        "title": "MS-Intel ARC Pro B60 Dual 48G Turbo",
+        "author": null,
+        "date": null,
+        "website": "MAXSUN",
+        "auto": true
+    },
+    "https://en.wikipedia.org/wiki/Amdahl%27s_law": {
+        "excerpt": "From Wikipedia, the free encyclopedia",
+        "title": "Amdahl's law",
+        "author": "Contributors to Wikimedia projects",
+        "date": "2002-02-25T15:51:15Z",
+        "website": "Wikimedia Foundation, Inc.",
+        "auto": true
+    },
+    "https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md": {
+        "excerpt": "LLM inference in C/C++. Contribute to ggml-org/llama.cpp development by creating an account on GitHub.",
+        "title": "llama.cpp/docs/moe-cache.md at master · ggml-org/llama.cpp",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash": {
+        "excerpt": "Image-Text-to-Text model with 763B parameters. Download, explore files and run it on Hugging Face.",
+        "title": "deepseek-ai/DeepSeek-V4.1-Flash · Hugging Face",
+        "author": null,
+        "date": null,
+        "website": null,
+        "auto": true
+    },
+    "https://huggingface.co/thinkingmachines/Inkling-2-Mini": {
+        "excerpt": "Image-Text-to-Text model with 26B parameters. Download, explore files and run it on Hugging Face.",
+        "title": "thinkingmachines/Inkling-2-Mini · Hugging Face",
+        "author": null,
+        "date": null,
+        "website": null,
+        "auto": true
+    },
+    "https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md": {
+        "excerpt": "LLM inference in C/C++. Contribute to ggml-org/llama.cpp development by creating an account on GitHub.",
+        "title": "llama.cpp/docs/speculative.md at master · ggml-org/llama.cpp",
+        "author": null,
+        "date": null,
+        "website": "GitHub",
+        "auto": true
+    },
+    "https://www.tobyord.com/writing/swarm-scaling": {
+        "excerpt": "Just how powerful are large swarms of AI agents? And how do their powers scale as more and more agents are added to the swarm?  We’ve seen two large and extremely capable swarms from OpenAI in the last few months:    1,200 agents were being evaluated separately, but found a way to illicitly set up a",
+        "title": "Swarm Scaling — Toby Ord",
+        "author": "September 21, 2026Toby Ord",
+        "date": "2026-09-21T18:53:19+0100",
+        "website": "Toby Ord",
+        "auto": true
+    },
+    "https://www.goodreads.com/book/show/207410.The_Golden_Age": {
+        "excerpt": "The Golden Age is 10,000 years in the future in our sol…",
+        "title": "The Golden Age (Golden Age, #1)",
+        "author": "John C. Wright149 books464 followersFollowFollow",
+        "date": null,
+        "website": "Goodreads",
+        "auto": true
+    },
+    "https://gemma.ai/models/gemma-3n/": {
+        "excerpt": "Gemma 3n is a generative AI model optimized for use in everyday devices, such as phones, laptops, and tablets.",
+        "title": "Gemma 3n model overview",
+        "author": "Google DeepMind",
+        "date": null,
+        "website": "Google DeepMind",
+        "auto": true
+    },
+    "https://www.apple.com/mac-studio/": {
+        "excerpt": "Mac Studio with M5 Max and M5 Ultra. The ultimate pro desktop. Exceptional performance. Extensive connectivity. Runs powerful AI on device.",
+        "title": "Mac Studio",
+        "author": null,
+        "date": null,
+        "website": "Apple",
+        "auto": true
+    },
+    "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/main/config.json": {
+        "excerpt": "We’re on a journey to advance and democratize artificial intelligence through open source and open science.",
+        "title": "config.json · deepseek-ai/DeepSeek-R1 at main",
+        "author": null,
+        "date": null,
+        "website": null,
+        "auto": true
+    },
+    "https://www.servethehome.com/quick-guide-to-show-cxl-memory-in-a-system-amd-asus/": {
+        "excerpt": "We are seeing more CXL Type-3 memory expansion devices, so here are a few quick commands you can use to see CXL memory devices",
+        "title": "Quick Guide to Show CXL Memory in a System",
+        "author": "John Lee",
+        "date": "2025-04-21T04:43:22+00:00",
+        "website": "ServeTheHome",
+        "auto": true
     }
 }
