@@ -163,7 +163,7 @@ Intel and AMD workstation hardware is more worthwhile. I currently favour Intel 
 
 ### Multi-GPU
 
-A dual-GPU system is quite easy: with sufficient power delivery (and PCIe slot spacing if using multiple cards) you can simply plug two GPUs in, assuming your motherboard and CPU support x8 on each slot. There are [some products](https://www.maxsun.com/products/intel-arc-pro-b60-dual-48g-turbo) with multiple GPU chips on one card, too, though you may not be able to run two of these due to PCIe bifurcation limitations (separately from whether you can run two slots).
+A dual-GPU system is quite easy: with sufficient power delivery (and PCIe slot spacing if using multiple cards) you can simply plug two GPUs in, assuming your motherboard and CPU support x8 per slot. There are [some products](https://www.maxsun.com/products/intel-arc-pro-b60-dual-48g-turbo) with multiple GPU chips on one card, too, though you may not be able to run two of these due to PCIe bifurcation limitations (separately from whether you can run two slots).
 
 It is technically possible to use more on a consumer platform, but it's electrically and mechanically difficult (it won't fit in a case and you'll need riser cables/splitters), and will reduce the bandwidth available to each GPU. If you want to go above this you practically want a [server platform](#server-platforms).
 
