@@ -32,21 +32,21 @@ In these dark times, we all want to use big LLMs, and perhaps other [big neural 
 
 "Arithmetic intensity" is the ratio compute performance / memory bandwidth, which cancels to FLOPs/byte. This is a property of workloads or of compute hardware (strictly, for hardware, it's called "machine balance"), describing how much computation has to be done per unit data loaded either to perform the task or to keep the compute units busy, respectively.
 
-Generally, LLM "prefill"/"prompt processing" - that is, "reading" your input in parallel and converting it into K/V cache (internal states representing it for the model) - has high arithmetic intensity, because one copy of the weights is loaded for all of the input tokens at once, so it runs as fast as compute allows. Conversely, "decode"/"generation" - generating output, token-by-token - has low arithmetic intensity (usually about 1 to 4), because it runs on a single token at a time, so it runs as fast as necessary weights can be loaded from memory. When a workload's arithmetic intensity is lower than the hardware's machine balance, it's called memory-bandwidth-bound; when it's higher, it's compute-bound. When they aren't terrible-Python-code-bound or latency-bound, non-LLM ML workloads are generally compute-bound, because these tend to use smaller models and can usually be rescaled more flexibly for the available hardware. Symbolically:
+Generally, LLM "prefill"/"prompt processing" - that is, "reading" your input in parallel and converting it into K/V cache (internal states representing it for the model) - has high arithmetic intensity, because one copy of the weights is loaded for all of the input tokens at once, so it runs as fast as compute allows. Conversely, "decode"/"generation" - generating output, token-by-token - has low arithmetic intensity (usually about 1 to 4: ~2 FLOPs/token/parameter and 4-16 bits per parameter), because it runs on a single token at a time, so it runs as fast as necessary weights can be loaded from memory. When a workload's arithmetic intensity is lower than the hardware's machine balance, it's called memory-bandwidth-bound; when it's higher, it's compute-bound. When they aren't terrible-Python-code-bound or latency-bound, non-LLM ML workloads are generally compute-bound, because these tend to use smaller models and can usually be rescaled more flexibly for the available hardware. Symbolically:
 
 $\text{decode t/s} < \frac{\text{memory bandwidth}}{\text{bytes read per token}}$, where $\text{bytes read per token}\approx\text{active parameters} \cdot \text{quantization bytes per parameter}$.
 
 $\text{prefill t/s} < \frac{\text{compute throughput}}{\text{FLOPs per token}}$ where $\text{FLOPs per token}\approx\text{active parameters} \cdot 2$.
 
-The smallest useful LLMs for modern agent systems require ~25GB of memory, and in practice I think you want at least 30 tokens per second for a bearable experience, because of long (~10k tokens) chains of thought. Because of Mixture of Experts sparsity, they don't load all of this for each token (usually ~3GB of active parameters, increasing sublinearly as model size goes up to ~50GB for the biggest models). If you want to run multiple streams at the same time (batching), a consequence of this is that you generally won't get anywhere near linear scaling, whereas you would (roughly) with a dense (non-MoE) model, because different inputs require different expert data to be loaded[^3]. Longer prompts/more context consume additional memory (for K/V caching), but this is not a big effect at local scale with modern architectures.
+The smallest useful LLMs for modern agent systems require ~25GB of memory, and in practice I think you want at least 30 tokens per second for a bearable experience, because of long (~10k tokens) chains of thought. Because of Mixture of Experts sparsity, they don't load all of this for each token (usually ~3GB of active parameters, increasing sublinearly as model size goes up to ~50GB for the biggest models). If you want to run multiple streams at the same time (batching), a consequence of this is that you generally won't get anywhere near linear scaling, whereas you would (roughly) with a dense (non-MoE) model, because different inputs require different expert data to be loaded[^3]. Longer prompts/more context consume additional memory (for K/V caching), but this is not a big effect at local scale with the newest architectures.
 
-This is illustrated in this roofline diagram, which shows how much compute is achievable at various arithmetic intensities on various hardware:
+This is illustrated in this roofline diagram, which shows how much compute is achievable at various arithmetic intensities on various hardware[^5]:
 
 ```build-js
 import { rooflineGraph } from "./roofline.mjs";
 
 export default rooflineGraph({
-    "Desktop CPU": { bandwidth: 80, compute: 10 },
+    "Recent desktop CPU": { bandwidth: 80, compute: 10 },
     "Consumer GPU":  { bandwidth: 1000, compute: 500 },
     "~2020 server CPU":  { bandwidth: 200, compute: 10 }, // sketchy, depends on precision and such
 }, {
@@ -143,7 +143,7 @@ If you mostly touch software, you might be worried about interacting with the ph
 
 ### Software support
 
-A previous version of this guide recommended using only Nvidia GPUs, because only Nvidia had robust software support. This is somehow still true[^16], but it now matters less. Sufficiently powerful LLMs can [fix everything](/graphcorer/) which isn't broken in hardware or firmware and do heroic performance engineering, albeit inelegantly and with some effort for now, and projects like [llama.cpp](https://github.com/ggml-org/llama.cpp) give basic, somewhat poorly-performing inference on more or less any reasonable hardware.
+A previous version of this guide recommended using only Nvidia GPUs, because only Nvidia had robust software support. This is somehow still true[^16], but it now matters less. Sufficiently powerful LLMs can [fix everything](/graphcorer/) which isn't broken in hardware or firmware and do heroic performance engineering, albeit inelegantly and with some effort for now, and projects like [llama.cpp](https://github.com/ggml-org/llama.cpp) give basic, mediocre-speed inference on more or less any reasonable hardware.
 
 However, performance is still very sensitive to inference software quality, particularly with complicated MoE architectures running at high speeds, because they can become latency-bound. You can use optimized code like [ExllamaV3](https://github.com/turboderp-org/exllamav3) with some hardware/model/quantization combinations, or go full ["vibe performance engineering"](https://huggingface.co/blog/inkling-2-mini-inference-hillclimb). LLMs may complain about a lack of plausible optimizations, but if you point them to a roofline graph or profile, they'll often think of something.
 
@@ -159,15 +159,15 @@ Non-Nvidia GPUs, or non-GPU AI hardware, is sometimes available, though the mark
 
 Nvidia's workstation cards typically cost enormously more than similarly-performing consumer cards[^17], for [artificially gated features](https://www.reddit.com/r/hardware/comments/1c2dyat/geohot_hacked_4090_driver_to_enable_p2p/) such as PCIe P2P (sometimes useful) and ECC memory (not important), and more VRAM. This may be worth it for you if VRAM is the binding constraint, but a reasonable alternative is just to use several consumer cards if you can tolerate jankiness. This consumes more power, if not necessarily noticeably more at idle, and increases software complexity, but gives you more aggregate compute and memory bandwidth too.
 
-Intel and AMD workstation hardware is more worthwhile. I currently favour Intel because of better compute performance and memory per $.
+Intel and AMD workstation hardware is more worthwhile. I currently favour Intel because of better compute performance and memory per $, though software is rougher.
 
 ### Multi-GPU
 
-A dual-GPU system is quite easy: with sufficient power delivery (and PCIe slot spacing if using multiple cards) you can simply plug two GPUs in, assuming your motherboard and CPU support PCIe bifurcation to x8/x8. There are [some products](https://www.maxsun.com/products/intel-arc-pro-b60-dual-48g-turbo) with multiple GPU chips on one card, too, though you may not be able to run two of these due to PCIe bifurcation limitations.
+A dual-GPU system is quite easy: with sufficient power delivery (and PCIe slot spacing if using multiple cards) you can simply plug two GPUs in, assuming your motherboard and CPU support x8 on each slot. There are [some products](https://www.maxsun.com/products/intel-arc-pro-b60-dual-48g-turbo) with multiple GPU chips on one card, too, though you may not be able to run two of these due to PCIe bifurcation limitations (separately from whether you can run two slots).
 
 It is technically possible to use more on a consumer platform, but it's electrically and mechanically difficult (it won't fit in a case and you'll need riser cables/splitters), and will reduce the bandwidth available to each GPU. If you want to go above this you practically want a [server platform](#server-platforms).
 
-The link between GPUs will go through the CPU, unless you have one of the few GPUs with something like NVLink, and so will be limited to (indicatively) about 30GB/s, much less than each GPU's VRAM bandwidth. This means that you will have to worry about parallelism strategies. The easiest is data parallelism (running isolated instances of your model on each GPU), but this requires that your whole workload fit onto each GPU and can be split up that way. Slightly more complex is pipeline parallelism, which splits by layers, which allows fitting larger things and has low inter-GPU bandwidth requirements but is bad for decode performance (since the GPUs are active sequentially). Tensor parallelism (and, situationally, expert parallelism) requires more bandwidth and low latency but improves decode performance. [llama.cpp supports TP/PP](https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md) (and implicitly DP), and more complex schemes (such as context parallelism) are available in specialized inference engines.
+The link between GPUs will go through the CPU, unless you have one of the few GPUs with something like NVLink, and so will be limited to (indicatively) about 30GB/s[^6], much less than each GPU's VRAM bandwidth. This means that you will have to worry about parallelism strategies. The easiest is data parallelism (running isolated instances of your model on each GPU), but this requires that your whole workload fit onto each GPU and can be split up that way. Slightly more complex is pipeline parallelism, which splits by layers, which allows fitting larger things and has low inter-GPU bandwidth requirements but is bad for decode performance (since the GPUs are active sequentially). Tensor parallelism (and, situationally, expert parallelism) requires more bandwidth and low latency but improves decode performance. [llama.cpp supports TP/PP](https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md) (and implicitly DP), and more complex schemes (such as context parallelism) are available in specialized inference engines.
 
 ### Offload strategies
 
@@ -175,12 +175,12 @@ As I've mentioned, it's possible to use CPU RAM to augment GPU RAM, and similar.
 
 - layer offloading (llama.cpp `-ngl`) keeps some weights on CPU if they don't fit onto GPU. For the CPU layers, you then get CPU compute/bandwidth.
 - expert offloading (similar, but with MoE experts rather than layers).
-- [expert caching](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md), which puts recently used experts on the faster device (it can compute on CPU or move to GPU and compute there, depending on configuration). Benefits are limited because MoE routing (selection of experts) doesn't necessarily have much advance predictability: there's enough that e.g. [Strata](https://atomic.chat/blog/guides/strata-llm-inference-engine) benefits from it.
+- [expert caching](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md), which puts recently used experts on the faster device (it can compute on CPU or move to GPU and compute there, depending on configuration). Benefits are limited because MoE routing (selection of experts) doesn't necessarily have much advance predictability, though there's enough that e.g. [Strata](https://atomic.chat/blog/guides/strata-llm-inference-engine) benefits from it.
 - weight streaming (transferring weights to the GPU for compute as needed) is mostly useful for prefill.
 
-[DeepSeek V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) has an "engram" component which keeps extra lookup tables on CPU. The table lookup is very fast even on CPU, but memory-hungry.
+[DeepSeek V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) has an "engram" component which keeps extra lookup tables on CPU (RAM or disk). The table lookup is very fast even on CPU, but memory-hungry.
 
-This diagram (roughly) indicates the tiers of memory in a consumer GPU and its surrounding system, with the height of each box corresponding to bandwidth and width corresponding to capacity (log-scaled). The times shown are capacity / bandwidth, which can be thought of as how often you can read each piece of data (assuming the memory is full and you use it evenly) using all the memory bandwidth. This is helpful for getting an intuition for offloading (although note that the lower tiers aren't necessarily accessible to the GPU that fast).
+This diagram (roughly) indicates the tiers of memory in a consumer GPU and its surrounding system, with the height of each box corresponding to bandwidth (log-scaled) and width corresponding to capacity (log-scaled). The times shown are capacity / bandwidth, which can be thought of as how often you can read each piece of data (assuming the memory is full and you use it evenly) using all the memory bandwidth. This is helpful for getting an intuition for offloading (although note that the lower tiers aren't necessarily accessible to the GPU that fast).
 
 ```build-js
 import { DEFAULT_COLORS } from "./graph.mjs"
@@ -289,7 +289,7 @@ A related approach is to use more parallel inference rather than serialization, 
 <details>
 <summary>Derivation</summary>
 
-DeepSeek-R1, for example, [uses](https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/main/config.json) 8 of 256 experts per token and 58 MoE layers. If we assume memory-bandwidth-bound inference at 4 bits per weight and ignore K/V caches, we have ~8GB of shared weights and ~22MB per expert per layer. If we assume uniform-random expert selection between streams, an expert is used by anything in the batch with probability $\left(1 - \left(1-\frac{8}{256}\right)^r \right)$, where $r$ is number of streams, $k$ is the number of active experts per token, and $n$ is the total number of experts. So total traffic per batch in MB is $T(r) = 8000 + 22 \cdot 58 \cdot 256 \cdot \left(1 - \left(1-\frac{8}{256}\right)^r \right)$. Assuming 200GB/s of bandwidth (for the sake of round numbers; this is linear in bandwidth):
+DeepSeek-R1, for example, [uses](https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/main/config.json) 8 of 256 experts per token and 58 MoE layers. If we assume memory-bandwidth-bound inference at 4 bits per weight and ignore K/V caches, we have ~8GB of shared weights and ~22MB per expert per layer. If we assume uniform-random expert selection between streams, an expert is used by anything in the batch with probability $\left(1 - \left(1-\frac{k}{n}\right)^r \right)$, where $r$ is number of streams, $k$ is the number of active experts per token, and $n$ is the total number of experts. So total traffic per batch in MB is $T(r) = 8000 + 22 \cdot 58 \cdot 256 \cdot \left(1 - \left(1-\frac{8}{256}\right)^r \right)$. Assuming 200GB/s of bandwidth (for the sake of round numbers; this is linear in bandwidth):
 
 ```build-js
 import { lineGraph, formatNumber } from "./graph.mjs"
@@ -347,7 +347,7 @@ It's very difficult to reach the compute ceiling here, and you would probably ru
 * How much memory do they need, including K/V caches and overheads?
 * What inference speed do you want and at what batch size?
 * What hardware can deliver enough memory bandwidth, compute and memory capacity for that?
-* What close benchmarks exist to check the theoretical performance against? Are they with the same software and quantization you want to use?
+* What relevant benchmarks exist to check the theoretical performance against? Are they with the same software and quantization you want to use?
 * What is its TCO, including electricity?
 * Will it still be good for the next generation of models? What could change to make it impractical?
 
@@ -358,6 +358,10 @@ It's very difficult to reach the compute ceiling here, and you would probably ru
 [^3]: A datacentre-sized deployment processes so much in parallel that all experts will have to be used almost all the time.
 
 [^4]: Speculative decoding is not free in terms of bandwidth with MoEs but user experience is generally that it is an improvement.
+
+[^5]: These are not real performance numbers, as they don't correspond exactly to any specific hardware and there are annoying differences in vector compute implementation, but the FLOP/s loosely represents 16-bit FLOPs.
+
+[^6]: PCIe 5.0 x8 or PCIe 4.0 x16; this will vary depending on setup.
 
 [^10]: See the "PSUs" section [here](https://nonint.com/2022/05/30/my-deep-learning-rig/).
 
