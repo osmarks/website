@@ -98,6 +98,10 @@ I don't know exactly what about [Ender's Game](https://en.wikipedia.org/wiki/End
 
 [As the Godking Wills](https://www.royalroad.com/fiction/28639/as-the-godking-wills) is a short(ish) somewhat Discworld like political/theological black comedy.
 
+### The Golden Age
+
+[The Golden Age](https://www.goodreads.com/book/show/207410.The_Golden_Age) is one of few serious attempts to reckon with advanced, superhuman AI in a setting which still has humans in it. I read the whole series and found it impressive: there were a number of things I found confusing and unrealistic which the author did consider and turned into plot points. I can't consider it especially "hard" science fiction, I find its moral realism unconvincing, and it is perhaps longer than necessary, but it's overall good.
+
 ### Good Omens
 
 [Good Omens](https://en.wikipedia.org/wiki/Good_Omens) by Neil Gaiman and Terry Pratchett is a very funny... religious comedy... in which the apocalypse is averted by vaguely dissatisfied angels.
