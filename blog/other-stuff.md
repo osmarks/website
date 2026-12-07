@@ -42,7 +42,7 @@ The [Antimemetics Division stories](http://www.scp-wiki.net/antimemetics-divisio
 
 ### The Combat Codes
 
-[The Combat Codes](https://www.goodreads.com/book/show/27790093-the-combat-codes) by Alexander Darwin manages to turn hand-to-hand combat (mostly grappling) into something of a magic system, and has a novel vaguely science-fantasy setting to it too. The author is a <span class="hoverdefn" title="Brazillian jiu-jitsu">BJJ</span> black belt, and thus actually competent at writing this correctly. There is a rerelease with edited versions ~~soon~~ now, so if you want to read it it may be best to wait until that's complete and all three new editions are available. The series ends with the secret software-engineer leaders of the world deciding to rebuild it in accordance with their new designs, which I appreciate.
+[The Combat Codes](https://www.goodreads.com/book/show/27790093-the-combat-codes) by Alexander Darwin manages to turn hand-to-hand combat (mostly grappling) into something of a magic system, and has a novel vaguely science-fantasy setting to it too. The author is a <span class="hoverdefn" title="Brazillian jiu-jitsu">BJJ</span> black belt, and thus atypically competent at writing this correctly. There is a rerelease with edited versions ~~soon~~ now, so if you want to read it it may be best to wait until that's complete and all three new editions are available. The series ends with the secret software-engineer leaders of the world deciding to rebuild it in accordance with their new designs, which I appreciate.
 
 ### CORDYCEPS: Too clever for their own good
 
@@ -100,7 +100,7 @@ I don't know exactly what about [Ender's Game](https://en.wikipedia.org/wiki/End
 
 ### The Golden Age
 
-[The Golden Age](https://www.goodreads.com/book/show/207410.The_Golden_Age) is one of few serious attempts to reckon with advanced, superhuman AI in a setting which still has humans in it. I read the whole series and found it impressive: there were a number of things I found confusing and unrealistic which the author did consider and turned into plot points. I can't consider it especially "hard" science fiction, I find its moral realism unconvincing, and it is perhaps longer than necessary, but it's overall good.
+[The Golden Age](https://www.goodreads.com/book/show/207410.The_Golden_Age) is one of few serious attempts to reckon with advanced, superhuman AI in a setting which still has humans in it. I read the whole series and found it impressive: there were a number of things I found confusing and unrealistic at first which the author had considered and turned into plot points. I can't consider it especially "hard" science fiction, I find its moral realism unconvincing, and it is perhaps longer than necessary, but it's overall good.
 
 ### Good Omens
 
@@ -116,7 +116,7 @@ I don't know exactly what about [Ender's Game](https://en.wikipedia.org/wiki/End
 Dragons keep their money in banks like everyone else. Hoards don’t accrue interest.
 :::
 
-[Mage Errant](https://www.goodreads.com/series/252085-mage-errant) is a moderately-long-by-now fantasy series with a very vibrant world, and which actually considers the geopolitical implications of there being beings around ("Great Powers") able to act as one-man armies and the consequences of its setting in general. Now complete ~~(I haven't read the last two books though)~~ though I do not like the last book as much in some ways (unnecessarily large amounts of time spent on fight scenes, primarily).
+[Mage Errant](https://www.goodreads.com/series/252085-mage-errant) is a moderately-long-by-now fantasy series with a very vibrant world, and which seriously considers the geopolitical implications of there being beings around ("Great Powers") able to act as one-man armies and the consequences of its setting in general. Now complete ~~(I haven't read the last two books though)~~ though I do not like the last book as much in some ways (unnecessarily large amounts of time spent on fight scenes, primarily).
 
 ### Firefall
 
@@ -124,7 +124,7 @@ Dragons keep their money in banks like everyone else. Hoards don’t accrue inte
 Not talking about case studies. Brains are survival engines, not truth detectors. If self-deception promotes fitness, the brain lies. Stops noticing- irrelevant things. Truth never matters. Only fitness. By now you don't experience the world as it exists at all. You experience a simulation built from assumptions. Shortcuts. Lies. Whole species is agnosiac by default. Rorschach does nothing to you that you don't already do to yourselves.
 :::
 
-[Firefall](https://www.goodreads.com/book/show/22838183-firefall) (technically Blindsight and Echopraxia in an omnibus edition) is one of those rare books which is actually decent at portraying very alien intelligences. I preferred Blindsight to Echopraxia but both are worth reading. Some people seem to have thought that it is "cosmic horror" (particularly Blindsight) and/or had their psyche shattered by the implications of what they read within, but this didn't happen to me for whatever reason. It is certainly bleak. Also, Peter Watts somehow makes vampires work well scientifically.
+[Firefall](https://www.goodreads.com/book/show/22838183-firefall) (technically Blindsight and Echopraxia in an omnibus edition) is one of those rare books which is effective at portraying very alien intelligences. I preferred Blindsight to Echopraxia but both are worth reading. Some people seem to have thought that it is "cosmic horror" (particularly Blindsight) and/or had their psyche shattered by the implications of what they read within, but this didn't happen to me for whatever reason. It is certainly bleak. Also, Peter Watts somehow makes vampires work well scientifically.
 
 I also read and enjoyed [The Freeze-Frame Revolution](https://www.goodreads.com/book/show/36510759-the-freeze-frame-revolution) by the same author; it's annoyingly short, being a novella, but it's dense, weirdly cognizant of AI safety concerns for its time, and packed with some clever ideas.
 
@@ -142,7 +142,7 @@ Well, I mean, yes idealism, yes the dignity of pure research, yes the pursuit of
 
 ### House of Suns
 
-[House of Suns](https://www.goodreads.com/book/show/1126719.House_of_Suns) is one of Alastair Reynolds' standalone works (I have not actually read much else from him); it explores "deep time" sublight colonization and the difficulty of stabilizing institutions over those timescales, among other things. I liked the prose.
+[House of Suns](https://www.goodreads.com/book/show/1126719.House_of_Suns) is one of Alastair Reynolds' standalone works (I have not read much else from him); it explores "deep time" sublight colonization and the difficulty of stabilizing institutions over those timescales, among other things. I liked the prose.
 
 "house of suns is really very good, you should read" - baidicoot/Aidan, creator of the world-renowned [Emu War](/emu-war) game.
 
@@ -172,7 +172,7 @@ Well, I mean, yes idealism, yes the dignity of pure research, yes the pursuit of
 
 ### The Quantum Thief
 
-[The Quantum Thief](https://www.goodreads.com/book/show/7562764-the-quantum-thief) was moved out of my infinitely long queue to actually be read on recommendation from [Gwern](https://gwern.net/review/quantum-thief). I really liked it (and the sequels); Hannu Rajaniemi throws in every absurd idea I can imagine being discussed on transhumanist mailing lists in the 1990s/2000s, never explaining them yet (as far as I can tell) remaining consistent with the known laws of physics, and it actually works.
+[The Quantum Thief](https://www.goodreads.com/book/show/7562764-the-quantum-thief) was moved out of my infinitely long queue on recommendation from [Gwern](https://gwern.net/review/quantum-thief). I really liked it (and the sequels); Hannu Rajaniemi throws in every absurd idea I can imagine being discussed on transhumanist mailing lists in the 1990s/2000s, never explaining them yet (as far as I can tell) remaining consistent with the known laws of physics, and it actually works.
 
 ### Sixteen Ways to Defend a Walled City
 
@@ -180,7 +180,7 @@ Well, I mean, yes idealism, yes the dignity of pure research, yes the pursuit of
 
 ### Schild's Ladder
 
-[Schild's Ladder](https://www.goodreads.com/book/show/156780.Schild_s_Ladder) may just be Greg Egan showing off cool physics ideas without much in the way of plot beyond this, but they *are* very cool. Egan also manages to pull off an actually-futuristic future society and world[^6]. I also enjoyed Greg Egan's many short story collections, [Luminous](https://www.goodreads.com/book/show/156782.Luminous)/[Oceanic](https://www.goodreads.com/book/show/6741362-oceanic)/[Instantiation](https://www.goodreads.com/book/show/50641444-instantiation) - I think he does better at these.
+[Schild's Ladder](https://www.goodreads.com/book/show/156780.Schild_s_Ladder) may just be Greg Egan showing off cool physics ideas without much in the way of plot beyond this, but they *are* very cool. Egan also manages to pull off a meaningfully-futuristic future society and world[^6]. I also enjoyed Greg Egan's many short story collections, [Luminous](https://www.goodreads.com/book/show/156782.Luminous)/[Oceanic](https://www.goodreads.com/book/show/6741362-oceanic)/[Instantiation](https://www.goodreads.com/book/show/50641444-instantiation) - I think he does better at these.
 
 ### Sufficiently Advanced Magic
 
@@ -206,11 +206,11 @@ We don’t normally think of it as such, but writing is a technology, which mean
 
 ### Street Cultivation
 
-[Street Cultivation](https://www.goodreads.com/series/287542-street-cultivation) has a setting I don't particularly like (mostly for aesthetic reasons) but has characters who are actually sane and make vaguely reasonable decisions, so I like it overall.
+[Street Cultivation](https://www.goodreads.com/series/287542-street-cultivation) has a setting I don't particularly like (mostly for aesthetic reasons) but has characters who are saner than usual for these things and make vaguely reasonable decisions, so I like it overall.
 
 ### Systema Delenda Est
 
-[Systema Delenda Est](https://www.royalroad.com/fiction/83315/systema-delenda-est) is a hard-SF deconstruction of LitRPG (suddenly switching the world over to [magic](/magic/) and "only the strong survive" is actually bad) which appreciates the power of exponential growth. [Chasing Sunlight](https://www.royalroad.com/fiction/73475/chasing-sunlight) is another work I've read by the same author - it has a fascinatingly ominous setting and amoral-but-cleverly-written main character. I am still trying to puzzle out the metaphysics.
+[Systema Delenda Est](https://www.royalroad.com/fiction/83315/systema-delenda-est) is a hard-SF deconstruction of LitRPG (suddenly switching the world over to [magic](/magic/) and "only the strong survive" is in fact bad) which appreciates the power of exponential growth. [Chasing Sunlight](https://www.royalroad.com/fiction/73475/chasing-sunlight) is another work I've read by the same author - it has a fascinatingly ominous setting and amoral-but-cleverly-written main character. I am still trying to puzzle out the metaphysics.
 
 ### Theft of Fire
 
@@ -226,7 +226,7 @@ And so the frog says... 'Because you're a scorpion.'
 
 [Theft of Fire](https://www.goodreads.com/book/show/199142773-theft-of-fire): I am very conflicted on this, but I did like it enough to fast-track it and read it in two days, so I am including it. Expanding on this might deserve an entire blog post, but it would be a short blog post, and this would create odd incentives unless I expand all other entries to blog posts, which I won't.
 
-It is "hard scifi" in the sense of The Expanse (moderately recently) and lots of older fiction (it's been compared to Heinlein, who I haven't actually read much) - spacefaring technology and a few peripheral areas advance substantially, and most other technologies are unchanged, as opposed to e.g. [The Quantum Thief](#the-quantum-thief) where everything is radically overhauled to the limits of known physical laws. I can generally accept this as a setting conceit like I accept fantasy worlds, but it feels strange to be 200 years in the future and have neural interfaces but only used for primitive AR, computers nominally thousands of times more powerful but with capabilities slightly worse than 2024's state of the art[^3], and spaceships maintained with modern-era manually-operated machine tools. This does, at least, make the problem-solving more relatable to us modern people. It portrays spaceflight under the constraints of astrodynamics and having to not pulp your human crew very well. The governance of the (off-Earth parts of the) setting is apparently anarchocapitalist, which is a minor detail I bring up because it caused me to discover that there's a [Libertarian Futurist Society](https://www.lfs.org/) with a very 90s-but-in-a-good-way website.
+It is "hard scifi" in the sense of The Expanse (moderately recently) and lots of older fiction (it's been compared to Heinlein, who I haven't read much) - spacefaring technology and a few peripheral areas advance substantially, and most other technologies are unchanged, as opposed to e.g. [The Quantum Thief](#the-quantum-thief) where everything is radically overhauled to the limits of known physical laws. I can generally accept this as a setting conceit like I accept fantasy worlds, but it feels strange to be 200 years in the future and have neural interfaces but only used for primitive AR, computers nominally thousands of times more powerful but with capabilities slightly worse than 2024's state of the art[^3], and spaceships maintained with modern-era manually-operated machine tools. This does, at least, make the problem-solving more relatable to us modern people. It portrays spaceflight under the constraints of astrodynamics and having to not pulp your human crew very well. The governance of the (off-Earth parts of the) setting is apparently anarchocapitalist, which is a minor detail I bring up because it caused me to discover that there's a [Libertarian Futurist Society](https://www.lfs.org/) with a very 90s-but-in-a-good-way website.
 
 It is very character-driven, in the sense that the main characters being silly drives most of the plot. Some of the characterization is odd, though it has its moments of brilliance. The author clearly wants to distinguish the "space roughneck" main character Marcus from "space princess" Miranda, but this is done oddly. I cannot believe that he simultaneously knows what Dirac monopoles are, has read enough Lewis Carroll to say "typical Lewis Carroll" in first-person internal monologue, and was apparently a childhood scifi fan, but doesn't know what "Fibonacci" and "anthropomorphizing" mean. Miranda is described as very intelligent; the author does not entirely ignore this as some might have, but the fact that she should be able to resolve most of their situation with about ten minutes of internet access (which she has) is not noticed.
 
@@ -305,7 +305,7 @@ The author, Zachary Mason, also wrote [The Lost Books of the Odyssey](https://ww
 
 ### Factorio
 
-A factory building game containing many of the best parts of modded Minecraft but in a form which actually has good performance and nice UI design. *Really* good performance and UI design - giant factories will run smoothly on any remotely capable hardware, unlike Minecraft, and attention is paid to every facet of the UI. A notable feature is the blueprint and construction robotics system, which lets you horizontally scale a factory much more cleanly than anything Minecraft can manage. The factory must grow. Refer to [the website](https://factorio.com/) for more.
+A factory building game containing many of the best parts of modded Minecraft but with performance engineering and nice UI design. *Really* good performance and UI design - giant factories will run smoothly on any remotely capable hardware, unlike Minecraft, and attention is paid to every facet of the UI. A notable feature is the blueprint and construction robotics system, which lets you horizontally scale a factory much more cleanly than anything Minecraft can manage. The factory must grow. Refer to [the website](https://factorio.com/) for more.
 
 ### FTL: Faster than Light
 
@@ -313,7 +313,7 @@ Nicely constructed roguelike (roguelite, arguably, since while there is permanen
 
 ### Minecraft
 
-It is unlikely that you have not heard of Minecraft. I am listing it for completeness. Java Edition, the only correct version, has rich community modding support, despite the developers randomly worsening things every update, and you can get anything from [programmable computers](https://www.curseforge.com/minecraft/mc-mods/cc-tweaked), [machines and stuff](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion), [new "dimensions"](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest)[^4] to complex [magic systems](https://www.curseforge.com/minecraft/mc-mods/thaumcraft). Some people have even made quest-driven modpacks like [GregTech: New Horizons](https://www.technicpack.net/modpack/mcnewhorizons.677387) in which you have to bootstrap your own (very significantly simplified) industrial revolution. I have not actually gotten beyond LV, but apparently finishing it can take [several months](https://www.youtube.com/playlist?list=PLliiJ70rl2NvJjby2LoVuP1EuOvRAyf97).
+It is unlikely that you have not heard of Minecraft. I am listing it for completeness. Java Edition, the only correct version, has rich community modding support, despite the developers randomly worsening things every update, and you can get anything from [programmable computers](https://www.curseforge.com/minecraft/mc-mods/cc-tweaked), [machines and stuff](https://www.curseforge.com/minecraft/mc-mods/thermal-expansion), [new "dimensions"](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest)[^4] to complex [magic systems](https://www.curseforge.com/minecraft/mc-mods/thaumcraft). Some people have even made quest-driven modpacks like [GregTech: New Horizons](https://www.technicpack.net/modpack/mcnewhorizons.677387) in which you have to bootstrap your own (very significantly simplified) industrial revolution. I have not gotten beyond LV, but apparently finishing it can take [several months](https://www.youtube.com/playlist?list=PLliiJ70rl2NvJjby2LoVuP1EuOvRAyf97).
 
 You can also play [Minetest](https://www.minetest.net/), a free and open source game in the style of Minecraft, which I mention for completeness - it's much better from a technical perspective, and free, but also significantly less polished and, for whatever reason, not very fun.
 
@@ -325,7 +325,7 @@ You can also play [Minetest](https://www.minetest.net/), a free and open source 
 
 ### Dirk Gently('s Holistic Detective Agency)
 
-This is actually two separate series (the [British](https://en.wikipedia.org/wiki/Dirk_Gently_(TV_series)) version and the [American but also British](https://en.wikipedia.org/wiki/Dirk_Gently%27s_Holistic_Detective_Agency_(TV_series)) version) based on Douglas Adams' excellent humour. Both have a detective who uses "the fundamental interconnectedness of all things" - the American version is somewhat flashier and weirder, whereas the British version is in some loose sense more realistic and significantly more cynical.
+This is two separate series (the [British](https://en.wikipedia.org/wiki/Dirk_Gently_(TV_series)) version and the [American but also British](https://en.wikipedia.org/wiki/Dirk_Gently%27s_Holistic_Detective_Agency_(TV_series)) version) based on Douglas Adams' excellent humour. Both have a detective who uses "the fundamental interconnectedness of all things" - the American version is somewhat flashier and weirder, whereas the British version is in some loose sense more realistic and significantly more cynical.
 
 ### Hundreds of Beavers
 
