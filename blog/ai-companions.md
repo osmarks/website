@@ -1,6 +1,6 @@
 ---
 title: AI companion futures
-description: Chatbots will likely develop as general life advisers.
+description: Chatbots will likely develop as general life advisors.
 created: 09/09/2025
 slug: aic
 tags: ["ai", "economics"]
